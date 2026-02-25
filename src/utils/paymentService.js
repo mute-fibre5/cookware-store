@@ -8,8 +8,6 @@
  * - Payment verification
  */
 
-import { mockPaymentHandler, showDemoBanner } from './mockPaymentHandler.js';
-
 // M-Pesa Configuration (requires actual API credentials from Safaricom)
 export const MPESA_CONFIG = {
   // Get these from Safaricom Daraja API
@@ -18,6 +16,7 @@ export const MPESA_CONFIG = {
   shortCode: import.meta.env.VITE_MPESA_SHORT_CODE || '174379',
   passkey: import.meta.env.VITE_MPESA_PASSKEY || 'your-passkey',
   callbackUrl: import.meta.env.VITE_MPESA_CALLBACK_URL || 'https://your-domain.com/api/mpesa/callback',
+  anonKey: import.meta.env.VITE_SUPABASE_ANON_KEY || (typeof process !== 'undefined' ? process.env.SUPABASE_ANON_KEY : ''),
 };
 
 // Card Payment Configuration (Pesapal or Stripe)
@@ -37,41 +36,48 @@ export const MpesaService = {
    * @param {string} phoneNumber - Customer's M-Pesa registered phone number
    * @param {number} amount - Amount in KES
    * @param {string} orderRef - Order reference/ID
+   * @param {string} userId - ID of the logged in user (optional)
    */
-  initiateStkPush: async (phoneNumber, amount, orderRef) => {
+  initiateStkPush: async (phoneNumber, amount, orderRef, userId = null) => {
     try {
-      // Format phone number (remove leading 0, add country code)
       const formattedPhone = formatPhoneNumber(phoneNumber);
       
-      // In production, call your backend API which will call Safaricom Daraja
-      const response = await fetch('/api/mpesa/initiate-stk', {
+      // Call the deployed Supabase Edge Function
+      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || (typeof process !== 'undefined' ? process.env.SUPABASE_URL : '');
+      const response = await fetch(`${supabaseUrl}/functions/v1/mpesa-SDK-push`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': `Bearer ${MPESA_CONFIG.anonKey || (import.meta.env.VITE_SUPABASE_ANON_KEY)}`,
+          'apikey': MPESA_CONFIG.anonKey || (import.meta.env.VITE_SUPABASE_ANON_KEY),
         },
         body: JSON.stringify({
-          phone: formattedPhone,
+          phoneNumber: formattedPhone,
           amount: Math.round(amount),
-          orderRef: orderRef,
-          description: `Advenco Store Order ${orderRef}`,
-          timestamp: new Date().toISOString(),
+          orderId: orderRef, // Use orderId to match Edge Function payload
+          userId: userId,
         }),
       });
 
-      if (!response.ok) {
-        // Handle 404 - backend not configured yet
-        if (response.status === 404) {
-          console.warn('M-Pesa API endpoint not configured. Using demo mode.');
-          // Use mock payment for demo/testing
-          showDemoBanner('mpesa');
-          const result = await mockPaymentHandler.initiateMpesaStkPush(formattedPhone, amount, orderRef);
-          return result;
+      let data;
+      const contentType = response.headers.get('content-type');
+      const text = await response.text();
+      
+      if (contentType && contentType.includes('application/json')) {
+        try {
+          data = (text && text.trim()) ? JSON.parse(text) : { error: 'Empty JSON response' };
+        } catch (e) {
+          data = { error: 'Invalid JSON response', details: text };
         }
-        throw new Error(`HTTP error! status: ${response.status}`);
+      } else {
+        data = { error: text || `HTTP error! status: ${response.status}` };
       }
 
-      const data = await response.json();
-      
+      if (!response.ok) {
+        console.error('M-Pesa Edge Function Error:', data);
+        throw new Error(data.error || data.details || `HTTP error! status: ${response.status}`);
+      }
+
       if (data.success) {
         return {
           success: true,
@@ -85,23 +91,10 @@ export const MpesaService = {
         };
       }
     } catch (error) {
-      console.error('M-Pesa error:', error);
-      
-      // If network error or other issue, use mock for testing
-      if (error.message.includes('404') || error.message.includes('Failed to fetch')) {
-        console.log('Backend unavailable, using demo payment mode');
-        showDemoBanner('mpesa');
-        const result = await mockPaymentHandler.initiateMpesaStkPush(
-          formatPhoneNumber(phoneNumber),
-          amount,
-          orderRef
-        );
-        return result;
-      }
-      
+      console.error('M-Pesa STK Push initiation error:', error);
       return {
         success: false,
-        message: 'Payment service unavailable. Please ensure the backend server is running.',
+        message: 'Payment service unavailable. Please try again later.',
         error: error.message,
       };
     }
@@ -113,10 +106,13 @@ export const MpesaService = {
    */
   checkPaymentStatus: async (checkoutRequestId) => {
     try {
-      const response = await fetch('/api/mpesa/check-status', {
+      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || (typeof process !== 'undefined' ? process.env.SUPABASE_URL : '');
+      const response = await fetch(`${supabaseUrl}/functions/v1/mpesa-check-status`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': `Bearer ${MPESA_CONFIG.anonKey || (import.meta.env.VITE_SUPABASE_ANON_KEY)}`,
+          'apikey': MPESA_CONFIG.anonKey || (import.meta.env.VITE_SUPABASE_ANON_KEY),
         },
         body: JSON.stringify({
           checkoutRequestId: checkoutRequestId,
@@ -124,11 +120,16 @@ export const MpesaService = {
       });
 
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        const text = await response.text();
+        throw new Error(text || `HTTP error! status: ${response.status}`);
       }
 
-      const data = await response.json();
-      return data;
+      const text = await response.text();
+      try {
+        return (text && text.trim()) ? JSON.parse(text) : { success: false, message: 'Empty response from server' };
+      } catch (e) {
+        return { success: false, message: 'Invalid JSON response from server', details: text };
+      }
     } catch (error) {
       console.error('Error checking payment status:', error);
       return { success: false, message: error.message };
@@ -167,10 +168,17 @@ export const PesapalService = {
       });
 
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        const text = await response.text();
+        throw new Error(text || `HTTP error! status: ${response.status}`);
       }
 
-      const data = await response.json();
+      const text = await response.text();
+      let data;
+      try {
+        data = (text && text.trim()) ? JSON.parse(text) : { error: 'Empty response from server' };
+      } catch (e) {
+        data = { error: 'Invalid JSON response from server', details: text };
+      }
 
       if (data.success && data.redirectUrl) {
         // Redirect to Pesapal payment page
@@ -207,11 +215,16 @@ export const PesapalService = {
       });
 
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        const text = await response.text();
+        throw new Error(text || `HTTP error! status: ${response.status}`);
       }
 
-      const data = await response.json();
-      return data;
+      const text = await response.text();
+      try {
+        return (text && text.trim()) ? JSON.parse(text) : { success: false, message: 'Empty response from server' };
+      } catch (e) {
+        return { success: false, message: 'Invalid JSON response from server', details: text };
+      }
     } catch (error) {
       console.error('Error checking payment status:', error);
       return { success: false, message: error.message };

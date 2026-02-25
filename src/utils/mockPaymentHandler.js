@@ -34,7 +34,7 @@ export const mockPaymentHandler = {
   /**
    * Simulate M-Pesa payment status check
    */
-  checkMpesaPaymentStatus: async (checkoutRequestId) => {
+  checkMpesaPaymentStatus: async (_checkoutRequestId) => {
     return new Promise((resolve) => {
       setTimeout(() => {
         // Simulate payment success after check

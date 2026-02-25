@@ -21,7 +21,7 @@ export function ProductProvider({ children }) {
       } else {
         setProducts(data || []);
       }
-    } catch (err) {
+    } catch (_err) {
       // Fallback to mock data if Supabase fails
       console.log('Using mock data');
       setProducts([
@@ -121,7 +121,7 @@ export function ProductProvider({ children }) {
       
       setProducts(prev => prev.filter(p => p.id !== productId));
       return true;
-    } catch (err) {
+    } catch (_err) {
       console.log('Removing from mock data');
       setProducts(prev => prev.filter(p => p.id !== productId));
       return true;
@@ -142,4 +142,5 @@ export function ProductProvider({ children }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useProducts = () => useContext(ProductContext);

@@ -138,6 +138,7 @@
   border: none;
   cursor: pointer;
   position: relative;
+  padding: 0 !important; /* Reset global button padding */
 }
 
 /* 🔥 CRITICAL FIX FOR LUCIDE ICONS */
@@ -147,6 +148,19 @@
   width: 20px;
   height: 20px;
   display: block;
+}
+
+.profile-icon-img {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  z-index: 10;
+  border: 1px solid #ccc;
+  position: relative;
 }
 
 /* Hover effect */
@@ -211,9 +225,86 @@
 /* ================================
    MOBILE OPTIMIZATION
 ================================ */
+.mobile-menu-toggle {
+  display: none; /* Hidden by default */
+  /* Ensure it has proper sizing and alignment */
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: #333; /* Icon color */
+}
+.mobile-menu-toggle:hover {
+  background: #f2f2f2;
+  border-radius: 50%;
+}
+
+
+.mobile-menu-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.6);
+  z-index: 1001; /* Above header */
+  display: flex;
+  justify-content: flex-end; /* Menu slides from right */
+}
+
+.mobile-menu {
+  width: 80%; /* Adjust as needed */
+  max-width: 300px;
+  background-color: #ffffff;
+  padding: 20px;
+  box-shadow: -4px 0 15px rgba(0,0,0,0.1);
+  overflow-y: auto;
+  transform: translateX(0); /* Start fully visible, assuming parent handles open/close with CSS class */
+  transition: transform 0.3s ease-out; /* Slide in/out animation */
+}
+
+/* For animation if menu slides from right, this would be transform: translateX(100%); */
+/* This is a basic setup, more complex animation would involve 'is-open' classes or similar */
+
+.mobile-menu-section {
+  margin-bottom: 20px;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 15px;
+}
+
+.mobile-menu-section:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.mobile-menu-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #222;
+  margin-bottom: 10px;
+}
+
+.mobile-menu-item {
+  display: block;
+  padding: 8px 0;
+  font-size: 15px;
+  color: #555;
+  text-decoration: none;
+}
+
+.mobile-menu-item:hover {
+  color: #000;
+}
+
+
 @media (max-width: 768px) {
   .header-row {
     height: 58px;
+    justify-content: space-between; /* Distribute items */
   }
 
   .logo-image {
@@ -221,10 +312,25 @@
   }
 
   .category-btn {
-    display: none;
+    display: none; /* Hide desktop category button */
   }
 
   .search-form {
-    padding: 6px 10px;
+    display: none; /* Hide search form from header row on mobile */
   }
+
+  .mobile-menu-toggle {
+    display: flex; /* Show hamburger icon */
+  }
+
+  .icon-group {
+    display: flex !important; /* Force visibility */
+    gap: 4px; /* Adjust spacing for smaller screens */
+    margin-left: auto; /* Push to the right */
+  }
+
+  .profile-dropdown {
+    display: block !important;
+  }
+
 }

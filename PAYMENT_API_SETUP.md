@@ -10,8 +10,8 @@ To fully integrate payments, you need a backend server. Here's what to implement
 
 ### 1. M-Pesa Endpoints
 
-#### `POST /api/mpesa/initiate-stk`
-Initiates M-Pesa STK Push
+#### `POST /api/mpesa/initiate-SDK`
+Initiates M-Pesa SDK Push
 
 **Request:**
 ```json
@@ -29,7 +29,7 @@ Initiates M-Pesa STK Push
 {
   "success": true,
   "checkoutRequestId": "ws_CO_20260126103000123",
-  "message": "STK Push sent successfully"
+  "message": "SDK Push sent successfully"
 }
 ```
 
@@ -113,7 +113,7 @@ const mpesaService = {
     ).toString('base64');
 
     const response = await fetch(
-      'https://sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest',
+      'https://sandbox.safaricom.co.ke/mpesa/SDKpush/v1/processrequest',
       {
         method: 'POST',
         headers: {
@@ -141,7 +141,7 @@ const mpesaService = {
 };
 
 // Express Routes
-app.post('/api/mpesa/initiate-stk', async (req, res) => {
+app.post('/api/mpesa/initiate-SDK', async (req, res) => {
   try {
     const { phone, amount, orderRef } = req.body;
     
@@ -150,7 +150,7 @@ app.post('/api/mpesa/initiate-stk', async (req, res) => {
       return res.status(400).json({ success: false, message: 'Missing required fields' });
     }
 
-    // Initiate STK Push
+    // Initiate SDK Push
     const result = await mpesaService.initiateStkPush(phone, amount, orderRef);
 
     if (result.ResponseCode === '0') {
@@ -166,7 +166,7 @@ app.post('/api/mpesa/initiate-stk', async (req, res) => {
       res.json({
         success: true,
         checkoutRequestId: result.CheckoutRequestID,
-        message: 'STK Push sent successfully'
+        message: 'SDK Push sent successfully'
       });
     } else {
       res.status(400).json({
@@ -175,7 +175,7 @@ app.post('/api/mpesa/initiate-stk', async (req, res) => {
       });
     }
   } catch (error) {
-    console.error('Error initiating STK Push:', error);
+    console.error('Error initiating SDK Push:', error);
     res.status(500).json({ success: false, message: error.message });
   }
 });
@@ -184,7 +184,7 @@ app.post('/api/mpesa/initiate-stk', async (req, res) => {
 app.post('/api/mpesa/callback', async (req, res) => {
   try {
     const { Body } = req.body;
-    const result = Body.stkCallback;
+    const result = Body.sdkCallback;
 
     if (result.ResultCode === 0) {
       // Payment successful
@@ -247,7 +247,7 @@ class MpesaService:
         return response.json()['access_token']
     
     @staticmethod
-    def initiate_stk_push(phone, amount, order_ref):
+    def initiate_SDK_push(phone, amount, order_ref):
         token = MpesaService.get_access_token()
         
         timestamp = datetime.now().strftime('%Y%m%d%H%M%S')
@@ -273,13 +273,13 @@ class MpesaService:
             'TransactionDesc': f'Order {order_ref}'
         }
         
-        url = "https://sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest"
+        url = "https://sandbox.safaricom.co.ke/mpesa/SDKpush/v1/processrequest"
         response = requests.post(url, json=payload, headers=headers)
         
         return response.json()
 
-@app.route('/api/mpesa/initiate-stk', methods=['POST'])
-def initiate_stk():
+@app.route('/api/mpesa/initiate-SDK', methods=['POST'])
+def initiate_SDK():
     try:
         data = request.json
         phone = data.get('phone')
@@ -289,14 +289,14 @@ def initiate_stk():
         if not all([phone, amount, order_ref]):
             return jsonify({'success': False, 'message': 'Missing required fields'}), 400
         
-        result = MpesaService.initiate_stk_push(phone, amount, order_ref)
+        result = MpesaService.initiate_SDK_push(phone, amount, order_ref)
         
         if result.get('ResponseCode') == '0':
             # Save to database
             return jsonify({
                 'success': True,
                 'checkoutRequestId': result['CheckoutRequestID'],
-                'message': 'STK Push sent successfully'
+                'message': 'SDK Push sent successfully'
             })
         else:
             return jsonify({
@@ -311,7 +311,7 @@ def initiate_stk():
 def mpesa_callback():
     try:
         body = request.json['Body']
-        result = body['stkCallback']
+        result = body['sdkCallback']
         
         if result['ResultCode'] == 0:
             # Payment successful
@@ -392,7 +392,7 @@ Use Railway, Heroku, or DigitalOcean for Node.js/Python backend.
 
 ## ✅ Testing Checklist
 
-- [ ] M-Pesa STK Push working in sandbox
+- [ ] M-Pesa SDK Push working in sandbox
 - [ ] Pesapal card payment redirecting correctly
 - [ ] Webhooks receiving callbacks
 - [ ] Order saved to database on successful payment

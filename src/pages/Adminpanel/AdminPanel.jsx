@@ -3,6 +3,7 @@ import { supabase } from '../../utils/supabaseClient';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LogOut, Trash2 } from 'lucide-react';
+import { ADMIN_EMAIL } from '../../utils/constants';
 import './AdminPanel.css';
 
 const CATEGORIES = [
@@ -37,7 +38,7 @@ export function AdminPanel() {
     useEffect(() => {
       async function checkSession() {
         const { data: { session } } = await supabase.auth.getSession();
-        if (!session) {
+        if (!session || session.user.email !== ADMIN_EMAIL) {
           navigate('/login');
         }
       }
@@ -60,9 +61,6 @@ export function AdminPanel() {
   const handleLogout = async () => {
     const { error } = await supabase.auth.signOut();
     if (!error) {
-      localStorage.removeItem('admin_auth');
-      localStorage.removeItem('userRole');
-      localStorage.removeItem('userId');
       navigate('/');
     }
   };
@@ -413,14 +411,14 @@ export function AdminPanel() {
             <button 
               type="button" 
               onClick={() => {
-                if (confirm('🗑️ Clear all products? This cannot be undone.')) {
+                if (confirm('🗑️ Clear all products from local view? This will NOT delete from database.')) {
                   localStorage.removeItem('cookware_products');
                   window.location.reload();
                 }
               }}
               className="danger-btn"
             >
-              Reset Products
+              Reset Local View
             </button>
           </form>
 

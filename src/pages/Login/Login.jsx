@@ -2,9 +2,8 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../../utils/supabaseClient';
 import { User, Briefcase, ShoppingCart, Package } from 'lucide-react';
+import { ADMIN_EMAIL } from '../../utils/constants';
 import './Login.css';
-
-const ADMIN_EMAIL = 'kamundia2020@gmail.com';
 
 export function Login() {
   const navigate = useNavigate();
@@ -46,16 +45,40 @@ export function Login() {
     if (error) {
       setMessage({ type: 'error', text: '❌ ' + error.message });
     } else if (data.user) {
-      // Store user role
       localStorage.setItem('userRole', userRole);
       localStorage.setItem('userId', data.user.id);
-      
+
       if (userRole === 'employee') {
         localStorage.setItem('admin_auth', 'true');
         setMessage({ type: 'success', text: '✅ Admin login successful!' });
         setTimeout(() => navigate('/admin/add-product'), 1000);
       } else {
-        setMessage({ type: 'success', text: '✅ Login successful!' });
+        // Create buyer profile in Supabase (so they appear in buyers table)
+        const fullName = data.user.user_metadata?.full_name || data.user.email?.split('@')[0] || 'Buyer';
+        const { error: profileError } = await supabase
+          .from('buyers')
+          .upsert(
+            [
+              {
+                id: data.user.id,
+                name: fullName,
+                email: data.user.email,
+                created_at: new Date().toISOString()
+              }
+            ],
+            { onConflict: 'id' }
+          );
+
+        if (profileError) {
+          console.error('Buyer profile save failed:', profileError);
+          setMessage({
+            type: 'error',
+            text: `Logged in, but profile could not be saved: ${profileError.message}. Create the "buyers" table in Supabase (see PROFILE_SETUP.md).`
+          });
+          setLoading(false);
+          return;
+        }
+        setMessage({ type: 'success', text: '✅ Login successful! Your profile has been created.' });
         setTimeout(() => navigate('/'), 1000);
       }
     }

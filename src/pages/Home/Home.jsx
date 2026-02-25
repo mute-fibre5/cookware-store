@@ -1,41 +1,51 @@
 import { useProducts } from '../../context/ProductContext';
 import { useLoyalty } from '../../context/LoyaltyContext';
 import { ProductCard } from '../../components/ProductCard/ProductCard';
+import { ProductCardSkeleton } from '../../components/ProductCard/ProductCardSkeleton';
 import { Link } from 'react-router-dom';
-import { MessageCircle, Package, Shield, Truck, RefreshCw, Star, Heart, ArrowRight, Award, Gift } from 'lucide-react';
+import { MessageCircle, Shield, Truck, RefreshCw, Star, ArrowRight, Award, Gift } from 'lucide-react';
 import './Home.css';
 
 export function Home() {
-  const { products } = useProducts();
+  const { products, loading } = useProducts();
   const { loyaltyData, getTierBenefits } = useLoyalty();
-  
+
   // Create sections with real data
   const bestSellers = products.filter(p => p.price > 1000).slice(0, 4);
   const newArrivals = products.slice(-4);
-  
-  // Get seasonal products for preview
   const seasonalProducts = products.filter(p => p.tags?.some(tag => ['summer', 'winter', 'spring', 'fall'].includes(tag))).slice(0, 4);
-  
+
   const tierBenefits = getTierBenefits();
+
+  const renderProductGrid = (title, productList) => {
+    if (loading) {
+      return (
+        <div className="products-grid">
+          {Array.from({ length: 4 }).map((_, index) => <ProductCardSkeleton key={index} />)}
+        </div>
+      );
+    }
+    if (productList.length === 0) {
+      return <p>No {title.toLowerCase()} found.</p>;
+    }
+    return (
+      <div className="products-grid">
+        {productList.map(p => <ProductCard key={p.id} product={p} />)}
+      </div>
+    );
+  };
 
   return (
     <div className="home-container">
 
-
       {/* Best Sellers */}
       <section className="bestsellers">
         <h2>⭐ Best Sellers</h2>
-        <div className="products-grid">
-          {bestSellers.length > 0 ? (
-            bestSellers.map(p => <ProductCard key={p.id} product={p} />)
-          ) : (
-            <p>Loading products...</p>
-          )}
-        </div>
+        {renderProductGrid("Best Sellers", bestSellers)}
       </section>
 
       {/* Season Bundles Preview */}
-      {seasonalProducts.length > 0 && (
+      { (loading || seasonalProducts.length > 0) && (
         <section className="season-bundles-preview">
           <div className="preview-header">
             <div>
@@ -47,20 +57,14 @@ export function Home() {
               <ArrowRight size={18} />
             </Link>
           </div>
-          <div className="products-grid">
-            {seasonalProducts.map(p => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
+          {renderProductGrid("Seasonal Products", seasonalProducts)}
         </section>
       )}
 
       {/* New Arrivals */}
       <section className="new-arrivals">
         <h2>🆕 New Arrivals</h2>
-        <div className="products-grid">
-          {newArrivals.map(p => <ProductCard key={p.id} product={p} />)}
-        </div>
+        {renderProductGrid("New Arrivals", newArrivals)}
       </section>
 
       {/* Loyalty Program Preview */}

@@ -3,8 +3,20 @@ const CACHE_NAME = 'cookware-store-v1';
 const urlsToCache = [
   '/',
   '/index.html',
-  '/App.css',
-  '/src/main.jsx'
+  '/manifest.json',
+  '/index.css', // Assuming this is directly served or bundled
+  '/Image/Advenco Logo-1.png',
+  '/Image/icon-192.png',
+  '/Image/icon-512.png',
+  '/Image/icon-maskable.png',
+  '/Image/valentine-banner.png',
+  '/placeholders/image-placeholder.svg',
+  '/placeholders/logo-placeholder.svg',
+  // Vite build output - these are general patterns and might need adjustment after a build
+  '/assets/index.js', // Main bundled JS (example name)
+  '/assets/index.css', // Main bundled CSS (example name)
+  // More specific hashed asset patterns would be ideal, but requires build inspection.
+  // For now, this greatly improves upon caching source files.
 ];
 
 // Install event

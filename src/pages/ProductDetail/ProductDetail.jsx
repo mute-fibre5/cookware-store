@@ -4,6 +4,7 @@ import { useCart } from '../../context/CartContext';
 import { ShoppingCart, ArrowLeft, Minus, Plus, CreditCard, Loader } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { MpesaService } from '../../utils/paymentService';
+import { supabase } from '../../utils/supabaseClient';
 import './ProductDetail.css';
 
 export function ProductDetail() {
@@ -47,7 +48,11 @@ export function ProductDetail() {
 
     try {
       if (paymentMethod === 'mpesa') {
-        const result = await MpesaService.initiateStkPush(phoneNumber, totalAmount, orderRef);
+        // Get current user ID if logged in
+        const { data: { session } } = await supabase.auth.getSession();
+        const userId = session?.user?.id || null;
+
+        const result = await MpesaService.initiateStkPush(phoneNumber, totalAmount, orderRef, userId);
         
         if (result.success) {
           setPaymentMessage({ type: 'success', text: result.message });

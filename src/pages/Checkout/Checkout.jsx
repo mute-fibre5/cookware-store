@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import { CreditCard, Smartphone, Loader } from 'lucide-react';
 import { MpesaService, PesapalService, validatePhoneNumber, validateAmount, formatCurrency } from '../../utils/paymentService';
+import { supabase } from '../../utils/supabaseClient';
 import './Checkout.css';
 
 export function Checkout() {
@@ -67,10 +68,15 @@ export function Checkout() {
       const ref = `ORD-${Date.now()}`;
       setOrderRef(ref);
 
+      // Get current user ID if logged in
+      const { data: { session } } = await supabase.auth.getSession();
+      const userId = session?.user?.id || null;
+
       const result = await MpesaService.initiateStkPush(
         formData.mpesaNumber,
         totalPrice,
-        ref
+        ref,
+        userId
       );
 
       if (result.success) {

@@ -1,4 +1,3 @@
-import { useParams } from 'react-router-dom';
 import { useProducts } from '../context/ProductContext';
 import { ProductCard } from '../components/ProductCard/ProductCard';
 import { Filter } from 'lucide-react';
