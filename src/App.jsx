@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ProductProvider } from './context/ProductContext';
 import { CartProvider } from './context/CartContext';
 import { LoyaltyProvider } from './context/LoyaltyContext';
+import { CurrencyProvider } from './context/CurrencyContext';
 import { Header } from './components/Header/Header';
 import { Footer } from './components/Footer/Footer';
 import PWAInstall from './components/PWAInstall/PWAInstall';
@@ -22,14 +23,16 @@ import { Offers } from "./pages/Offers/Offers";
 import { SeasonBundling } from './pages/SeasonBundling/SeasonBundling';
 import { SearchResults } from './pages/SearchResults/SearchResults';
 import { LoyaltyProgram } from './pages/LoyaltyProgram/LoyaltyProgram';
+import { Profile } from './pages/Profile/Profile';
 import './App.css';
 
 function App() {
   return (
     <ProductProvider>
-      <CartProvider>
-        <LoyaltyProvider>
-          <BrowserRouter>
+      <CurrencyProvider>
+        <CartProvider>
+          <LoyaltyProvider>
+            <BrowserRouter>
             <div className="app">
               <Header />
               <main className="main-content">
@@ -41,6 +44,7 @@ function App() {
                   <Route path="/search" element={<SearchResults />} />
                   <Route path="/loyalty" element={<LoyaltyProgram />} />
                   <Route path="/cart" element={<CartPage />} />
+                  <Route path="/profile" element={<Profile />} />
                   <Route path="/login" element={<Login />} />
                   <Route path="/register" element={<Register />} />
                   <Route path="/care-tips" element={<CareTips />} />
@@ -59,7 +63,8 @@ function App() {
           </BrowserRouter>
         </LoyaltyProvider>
       </CartProvider>
-    </ProductProvider>
+    </CurrencyProvider>
+  </ProductProvider>
   );
 }
 

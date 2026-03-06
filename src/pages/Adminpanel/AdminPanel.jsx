@@ -2,7 +2,7 @@ import { useProducts } from '../../context/ProductContext';
 import { supabase } from '../../utils/supabaseClient';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { LogOut, Trash2 } from 'lucide-react';
+import { LogOut, Trash2, Upload, ClipboardList, CheckCircle, Package } from 'lucide-react';
 import { ADMIN_EMAIL } from '../../utils/constants';
 import './AdminPanel.css';
 
@@ -33,7 +33,9 @@ export function AdminPanel() {
     description: '',
     tags: [],
     discount: 0,
-    trending: false
+    trending: false,
+    stock_quantity: 0,
+    low_stock_threshold: 5
   });
     useEffect(() => {
       async function checkSession() {
@@ -56,12 +58,58 @@ export function AdminPanel() {
   const [deleting, setDeleting] = useState(null);
   const [employees, setEmployees] = useState([]);
   const [addingEmployee, setAddingEmployee] = useState(false);
-  const [activeTab, setActiveTab] = useState('products'); // 'products' or 'employees'
+  const [activeTab, setActiveTab] = useState('products'); // 'products', 'employees', 'orders'
+  const [allOrders, setAllOrders] = useState([]);
+  const [bulkText, setBulkText] = useState('');
 
   const handleLogout = async () => {
     const { error } = await supabase.auth.signOut();
     if (!error) {
       navigate('/');
+    }
+  };
+
+  const loadAllOrders = async () => {
+    const { data, error } = await supabase
+      .from('orders')
+      .select('*, buyers(name, email), order_items(*, products(*))')
+      .order('created_at', { ascending: false });
+    if (!error) setAllOrders(data || []);
+  };
+
+  const updateOrderStatus = async (orderId, status) => {
+    const { error } = await supabase
+      .from('orders')
+      .update({ status })
+      .eq('id', orderId);
+    if (!error) {
+      setMessage({ type: 'success', text: `Order status updated to ${status}` });
+      loadAllOrders();
+    }
+  };
+
+  const handleBulkAdd = async () => {
+    try {
+      const lines = bulkText.trim().split('\n');
+      const productsToAdd = lines.map(line => {
+        const [name, price, category, stock] = line.split(',');
+        return {
+          name: name.trim(),
+          price: parseFloat(price),
+          category_slug: category?.trim() || 'cookware',
+          stock_quantity: parseInt(stock) || 0,
+          in_stock: (parseInt(stock) || 0) > 0,
+          image_url: '/placeholders/image-placeholder.svg'
+        };
+      });
+
+      for (const p of productsToAdd) {
+        await addProduct(p);
+      }
+      setMessage({ type: 'success', text: `Successfully added ${productsToAdd.length} products` });
+      setBulkText('');
+    } catch (err) {
+      setMessage({ type: 'error', text: 'Error in bulk addition format. Use: Name, Price, Category, Stock' });
     }
   };
 
@@ -130,7 +178,9 @@ export function AdminPanel() {
       tags: newProduct.tags,
       discount: parseInt(newProduct.discount) || 0,
       trending: newProduct.trending,
-      in_stock: true
+      in_stock: parseInt(newProduct.stock_quantity) > 0,
+      stock_quantity: parseInt(newProduct.stock_quantity),
+      low_stock_threshold: parseInt(newProduct.low_stock_threshold)
     };
 
     const success = await addProduct(productToAdd);
@@ -144,7 +194,9 @@ export function AdminPanel() {
         description: '',
         tags: [],
         discount: 0,
-        trending: false
+        trending: false,
+        stock_quantity: 0,
+        low_stock_threshold: 5
       });
       setImageFile(null);
     } else {
@@ -259,6 +311,15 @@ export function AdminPanel() {
               📦 Products
             </button>
             <button 
+              className={`tab-btn ${activeTab === 'orders' ? 'active' : ''}`}
+              onClick={() => {
+                setActiveTab('orders');
+                loadAllOrders();
+              }}
+            >
+              📋 Orders
+            </button>
+            <button 
               className={`tab-btn ${activeTab === 'employees' ? 'active' : ''}`}
               onClick={() => {
                 setActiveTab('employees');
@@ -284,152 +345,182 @@ export function AdminPanel() {
 
       {activeTab === 'products' && (
         <>
-          <form onSubmit={handleAddProduct}>
-            <div className="form-group">
-              <label htmlFor="name">Product Name *</label>
-              <input
-                id="name"
-                type="text"
-                placeholder="e.g., Premium Stainless Steel Pot"
-                value={newProduct.name}
-                onChange={(e) => setNewProduct({...newProduct, name: e.target.value})}
-                required
-              />
-            </div>
+          <div className="admin-actions">
+            <section className="add-single-product">
+              <h2>➕ Add Single Product</h2>
+              <form onSubmit={handleAddProduct}>
+                {/* ... existing single product form fields ... */}
+                <div className="form-group">
+                  <label htmlFor="name">Product Name *</label>
+                  <input
+                    id="name"
+                    type="text"
+                    placeholder="e.g., Premium Stainless Steel Pot"
+                    value={newProduct.name}
+                    onChange={(e) => setNewProduct({...newProduct, name: e.target.value})}
+                    required
+                  />
+                </div>
 
-            <div className="form-group">
-              <label htmlFor="price">Price (KSH) *</label>
-              <input
-                id="price"
-                type="number"
-                step="0.01"
-                min="0.01"
-                placeholder="1000"
-                value={newProduct.price}
-                onChange={(e) => setNewProduct({...newProduct, price: e.target.value})}
-                required
-              />
-            </div>
+                <div className="form-group">
+                  <label htmlFor="price">Price (KSH) *</label>
+                  <input
+                    id="price"
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    placeholder="1000"
+                    value={newProduct.price}
+                    onChange={(e) => setNewProduct({...newProduct, price: e.target.value})}
+                    required
+                  />
+                </div>
 
-            <div className="form-group">
-              <label htmlFor="category">Category *</label>
-              <select
-                id="category"
-                value={newProduct.category_slug}
-                onChange={(e) => setNewProduct({...newProduct, category_slug: e.target.value})}
-              >
-                {CATEGORIES.map(cat => (
-                  <option key={cat.value} value={cat.value}>
-                    {cat.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+                <div className="form-group">
+                  <label htmlFor="category">Category *</label>
+                  <select
+                    id="category"
+                    value={newProduct.category_slug}
+                    onChange={(e) => setNewProduct({...newProduct, category_slug: e.target.value})}
+                  >
+                    {CATEGORIES.map(cat => (
+                      <option key={cat.value} value={cat.value}>
+                        {cat.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-            <div className="form-group">
-              <label htmlFor="description">Description</label>
-              <textarea
-                id="description"
-                rows="4"
-                placeholder="Product details, features, dimensions..."
-                value={newProduct.description}
-                onChange={(e) => setNewProduct({...newProduct, description: e.target.value})}
-              />
-            </div>
+                <div className="form-group">
+                  <label htmlFor="description">Description</label>
+                  <textarea
+                    id="description"
+                    rows="4"
+                    placeholder="Product details, features, dimensions..."
+                    value={newProduct.description}
+                    onChange={(e) => setNewProduct({...newProduct, description: e.target.value})}
+                  />
+                </div>
 
-            <div className="form-group">
-              <label htmlFor="image">Product Image</label>
-              <input
-                id="image"
-                type="file"
-                accept="image/*"
-                onChange={(e) => setImageFile(e.target.files[0])}
-              />
-              {imageFile && (
-                <p className="file-name">Selected: {imageFile.name}</p>
-              )}
-              {uploading && (
-                <div className="uploading">Uploading image... ⏳</div>
-              )}
-            </div>
+                <div className="form-group">
+                  <label htmlFor="image">Product Image</label>
+                  <input
+                    id="image"
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => setImageFile(e.target.files[0])}
+                  />
+                  {imageFile && (
+                    <p className="file-name">Selected: {imageFile.name}</p>
+                  )}
+                  {uploading && (
+                    <div className="uploading">Uploading image... ⏳</div>
+                  )}
+                </div>
 
-            {/* Season Bundling Fields */}
-            <div className="bundling-section">
-              <h3>🎯 Season Bundling</h3>
-              
-              <div className="form-group">
-                <label>Season Tags</label>
-                <div className="checkbox-group">
-                  {['summer', 'winter', 'spring', 'fall'].map(season => (
-                    <label key={season} className="checkbox-label">
+                <div className="stock-management-section">
+                  <h3>📦 Stock Management</h3>
+                  <div className="form-row">
+                    <div className="form-group">
+                      <label htmlFor="stock_quantity">Initial Stock Quantity *</label>
+                      <input
+                        id="stock_quantity"
+                        type="number"
+                        min="0"
+                        placeholder="100"
+                        value={newProduct.stock_quantity}
+                        onChange={(e) => setNewProduct({...newProduct, stock_quantity: e.target.value})}
+                        required
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label htmlFor="low_stock_threshold">Low Stock Alert Threshold *</label>
+                      <input
+                        id="low_stock_threshold"
+                        type="number"
+                        min="0"
+                        placeholder="5"
+                        value={newProduct.low_stock_threshold}
+                        onChange={(e) => setNewProduct({...newProduct, low_stock_threshold: e.target.value})}
+                        required
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bundling-section">
+                  <h3>🎯 Season Bundling</h3>
+                  <div className="form-group">
+                    <label>Season Tags</label>
+                    <div className="checkbox-group">
+                      {['summer', 'winter', 'spring', 'fall'].map(season => (
+                        <label key={season} className="checkbox-label">
+                          <input 
+                            type="checkbox"
+                            checked={newProduct.tags.includes(season)}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                setNewProduct({...newProduct, tags: [...newProduct.tags, season]});
+                              } else {
+                                setNewProduct({...newProduct, tags: newProduct.tags.filter(t => t !== season)});
+                              }
+                            }}
+                          />
+                          <span>{season.charAt(0).toUpperCase() + season.slice(1)}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="form-group">
+                    <label htmlFor="discount">Discount % (0-100)</label>
+                    <input 
+                      id="discount"
+                      type="number" 
+                      min="0" 
+                      max="100"
+                      value={newProduct.discount}
+                      onChange={(e) => setNewProduct({...newProduct, discount: parseInt(e.target.value) || 0})}
+                      placeholder="0"
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label className="checkbox-label">
                       <input 
                         type="checkbox"
-                        checked={newProduct.tags.includes(season)}
-                        onChange={(e) => {
-                          if (e.target.checked) {
-                            setNewProduct({...newProduct, tags: [...newProduct.tags, season]});
-                          } else {
-                            setNewProduct({...newProduct, tags: newProduct.tags.filter(t => t !== season)});
-                          }
-                        }}
+                        checked={newProduct.trending}
+                        onChange={(e) => setNewProduct({...newProduct, trending: e.target.checked})}
                       />
-                      <span>{season.charAt(0).toUpperCase() + season.slice(1)}</span>
+                      <span>Mark as Trending 🔥</span>
                     </label>
-                  ))}
+                  </div>
                 </div>
-              </div>
 
-              <div className="form-group">
-                <label htmlFor="discount">Discount % (0-100)</label>
-                <input 
-                  id="discount"
-                  type="number" 
-                  min="0" 
-                  max="100"
-                  value={newProduct.discount}
-                  onChange={(e) => setNewProduct({...newProduct, discount: parseInt(e.target.value) || 0})}
-                  placeholder="0"
-                />
-              </div>
+                <button type="submit" className="submit-btn" disabled={uploading}>
+                  {uploading ? 'Adding Product...' : 'Add Product'}
+                </button>
+              </form>
+            </section>
 
-              <div className="form-group">
-                <label className="checkbox-label">
-                  <input 
-                    type="checkbox"
-                    checked={newProduct.trending}
-                    onChange={(e) => setNewProduct({...newProduct, trending: e.target.checked})}
-                  />
-                  <span>Mark as Trending 🔥</span>
-                </label>
-              </div>
-            </div>
-
-            <button type="submit" className="submit-btn" disabled={uploading}>
-              {uploading ? 'Adding Product...' : 'Add Product'}
-            </button>
-
-            <button 
-              type="button" 
-              onClick={() => {
-                if (confirm('🗑️ Clear all products from local view? This will NOT delete from database.')) {
-                  localStorage.removeItem('cookware_products');
-                  window.location.reload();
-                }
-              }}
-              className="danger-btn"
-            >
-              Reset Local View
-            </button>
-          </form>
+            <section className="bulk-add-section">
+              <h2><Upload size={20} /> Bulk Import Products</h2>
+              <p className="hint">Format: Name, Price, Category, Stock (one per line)</p>
+              <textarea 
+                rows="10" 
+                placeholder="Stainless Pan, 1200, cookware, 50&#10;Chef Knife, 800, knives, 20"
+                value={bulkText}
+                onChange={(e) => setBulkText(e.target.value)}
+              />
+              <button onClick={handleBulkAdd} className="bulk-btn">Import Products</button>
+            </section>
+          </div>
 
           {/* Products List Section */}
           <section className="products-list-section">
             <h2>📦 Manage Products ({products.length})</h2>
-            
-            {products.length === 0 ? (
-              <p className="no-products">No products yet. Add your first product above!</p>
-            ) : (
-              <div className="products-table-wrapper">
+            {/* ... products table ... */}
+            <div className="products-table-wrapper">
                 <table className="products-table">
                   <thead>
                     <tr>
@@ -455,9 +546,17 @@ export function AdminPanel() {
                         <td>KSH {product.price.toLocaleString()}</td>
                         <td>{product.category_slug}</td>
                         <td>
-                          <span className={product.in_stock ? 'stock-yes' : 'stock-no'}>
-                            {product.in_stock ? '✅ In Stock' : '❌ Out'}
-                          </span>
+                          <div className="stock-info">
+                            <span className={product.stock_quantity > 0 ? 'stock-yes' : 'stock-no'}>
+                              {product.stock_quantity} in stock
+                            </span>
+                            {product.stock_quantity <= (product.low_stock_threshold || 5) && product.stock_quantity > 0 && (
+                              <span className="low-stock-warning" title="Low stock alert!">⚠️ Low</span>
+                            )}
+                            {product.stock_quantity === 0 && (
+                              <span className="out-of-stock-alert">🚫 Out</span>
+                            )}
+                          </div>
                         </td>
                         <td>
                           <button
@@ -475,9 +574,57 @@ export function AdminPanel() {
                   </tbody>
                 </table>
               </div>
-            )}
           </section>
         </>
+      )}
+
+      {activeTab === 'orders' && (
+        <section className="admin-orders">
+          <h2>📋 Centralized Order Management</h2>
+          <div className="orders-grid">
+            {allOrders.map(order => (
+              <div key={order.id} className="admin-order-card">
+                <div className="order-main-info">
+                  <div className="order-id-date">
+                    <h3>Order #{order.id.slice(0, 8)}</h3>
+                    <p>{new Date(order.created_at).toLocaleString()}</p>
+                  </div>
+                  <div className="order-status-actions">
+                    <select 
+                      value={order.status} 
+                      onChange={(e) => updateOrderStatus(order.id, e.target.value)}
+                      className={`status-select ${order.status}`}
+                    >
+                      <option value="processing">Processing</option>
+                      <option value="shipped">Shipped</option>
+                      <option value="delivered">Delivered</option>
+                      <option value="cancelled">Cancelled</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="order-customer">
+                  <p><strong>Customer:</strong> {order.buyers?.name} ({order.buyers?.email})</p>
+                </div>
+
+                <div className="order-items-summary">
+                  <h4>Items ({order.order_items.length})</h4>
+                  <ul>
+                    {order.order_items.map(item => (
+                      <li key={item.id}>
+                        {item.products?.name} x {item.quantity}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="order-total-amount">
+                  <p>Total: <strong>KSH {order.total_amount.toLocaleString()}</strong></p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
       )}
 
       {activeTab === 'employees' && (

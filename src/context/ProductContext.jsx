@@ -58,7 +58,9 @@ export function ProductProvider({ children }) {
         category_slug: newProduct.category_slug,
         image_url: newProduct.image_url,
         description: newProduct.description,
-        in_stock: newProduct.in_stock
+        in_stock: newProduct.in_stock,
+        stock_quantity: newProduct.stock_quantity || 0,
+        low_stock_threshold: newProduct.low_stock_threshold || 5
       };
       
       // Add optional fields only if they exist in the table

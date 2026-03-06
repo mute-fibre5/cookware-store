@@ -1,53 +1,59 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { ShoppingCart, Search, ChevronDown, Menu, X } from 'lucide-react'; // Added Menu, X
+import { ShoppingCart, Search, ChevronDown, Menu, X, Globe } from 'lucide-react'; // Added Menu, X, Globe
 import { useCart } from '../../context/CartContext';
+import { useCurrency } from '../../context/CurrencyContext';
+import { useProducts } from '../../context/ProductContext';
 import { useState, useRef, useEffect } from 'react';
 import { useMobile } from '../../hooks/useMobile'; // Added useMobile hook
 import './Header.css';
 
 export function Header() {
   const { getTotalItems } = useCart();
+  const { currency, setCurrency, availableCurrencies } = useCurrency();
+  const { products } = useProducts();
   const navigate = useNavigate();
   const { isMobile } = useMobile(); // Use the hook
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [suggestions, setSuggestions] = useState([]);
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [isCurrencyOpen, setIsCurrencyOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false); // New state for mobile menu
 
   const categoryRef = useRef(null);
   const profileRef = useRef(null);
+  const currencyRef = useRef(null);
+  const searchRef = useRef(null);
   const mobileMenuRef = useRef(null); // Ref for mobile menu (for outside click)
 
   const cartItemCount = getTotalItems();
 
-  const categories = [
-    ['cookware', 'Cookware'],
-    ['knives', 'Knives'],
-    ['plates', 'Plates'],
-    ['cups', 'Cups'],
-    ['glasses', 'Glasses'],
-    ['fancyplastic', 'Fancy Plastic'],
-    ['kitchenaccesories', 'Accessories'],
-    ['decor', 'Decor'],
-    ['flaskbottles', 'Flasks & Bottles'],
-  ];
+  useEffect(() => {
+    if (searchQuery.length > 1) {
+      const filtered = products
+        .filter(p => p.name.toLowerCase().includes(searchQuery.toLowerCase()))
+        .slice(0, 5);
+      setSuggestions(filtered);
+    } else {
+      setSuggestions([]);
+    }
+  }, [searchQuery, products]);
+
+  const handleOutside = (e) => {
+    // Close dropdowns
+    if (!categoryRef.current?.contains(e.target)) setIsCategoryOpen(false);
+    if (!profileRef.current?.contains(e.target)) setIsProfileOpen(false);
+    if (!currencyRef.current?.contains(e.target)) setIsCurrencyOpen(false);
+    if (!searchRef.current?.contains(e.target)) setSuggestions([]);
+    
+    // Close mobile menu if clicked outside and it's open
+    if (isMobileMenuOpen && mobileMenuRef.current && !mobileMenuRef.current.contains(e.target) && e.target.className !== 'mobile-menu-toggle') {
+      setIsMobileMenuOpen(false);
+    }
+  };
 
   useEffect(() => {
-    const handleOutside = (e) => {
-      // Close category and profile dropdowns
-      if (
-        !categoryRef.current?.contains(e.target) &&
-        !profileRef.current?.contains(e.target)
-      ) {
-        setIsCategoryOpen(false);
-        setIsProfileOpen(false);
-      }
-      // Close mobile menu if clicked outside and it's open
-      if (isMobileMenuOpen && mobileMenuRef.current && !mobileMenuRef.current.contains(e.target) && e.target.className !== 'mobile-menu-toggle') {
-        setIsMobileMenuOpen(false);
-      }
-    };
     document.addEventListener('mousedown', handleOutside);
     return () => document.removeEventListener('mousedown', handleOutside);
   }, [isMobileMenuOpen]); // Added isMobileMenuOpen to dependency array
@@ -57,7 +63,14 @@ export function Header() {
     if (!searchQuery.trim()) return;
     navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
     setSearchQuery('');
+    setSuggestions([]);
     if (isMobileMenuOpen) setIsMobileMenuOpen(false); // Close mobile menu on search
+  };
+
+  const handleSuggestionClick = (product) => {
+    navigate(`/product/${product.id}`);
+    setSearchQuery('');
+    setSuggestions([]);
   };
 
   // TODO: Replace with actual isAdmin check from AuthContext
@@ -91,17 +104,36 @@ export function Header() {
             />
           </Link>
 
-          {/* SEARCH (NO WRAPPER) */}
-          <form className="search-form" onSubmit={handleSearch}>
-            <Search size={18} className="search-icon" />
-            <input
-              type="search"
-              className="search-input"
-              placeholder="Search kitchenware..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </form>
+          {/* SEARCH (WITH AUTOCOMPLETE) */}
+          <div className="search-container" ref={searchRef}>
+            <form className="search-form" onSubmit={handleSearch}>
+              <Search size={18} className="search-icon" />
+              <input
+                type="search"
+                className="search-input"
+                placeholder="Search kitchenware..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </form>
+            {suggestions.length > 0 && (
+              <div className="search-suggestions">
+                {suggestions.map(product => (
+                  <div 
+                    key={product.id} 
+                    className="suggestion-item"
+                    onClick={() => handleSuggestionClick(product)}
+                  >
+                    <img src={product.image_url} alt={product.name} className="suggestion-img" />
+                    <div className="suggestion-info">
+                      <span className="suggestion-name">{product.name}</span>
+                      <span className="suggestion-category">{product.category_slug}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
 
           {/* CATEGORY */}
           <div className="category-dropdown" ref={categoryRef}>
@@ -132,6 +164,37 @@ export function Header() {
 
           {/* ICONS (SAME HEIGHT) */}
           <div className="icon-group">
+            {/* Currency Selector */}
+            <div className="currency-dropdown" ref={currencyRef}>
+              <button
+                className="icon-button"
+                onClick={() => setIsCurrencyOpen(v => !v)}
+                aria-haspopup="true"
+                aria-expanded={isCurrencyOpen}
+                title="Change Currency"
+              >
+                <Globe size={20} />
+                <span className="currency-label">{currency}</span>
+              </button>
+
+              {isCurrencyOpen && (
+                <div className="currency-menu">
+                  {availableCurrencies.map(curr => (
+                    <button
+                      key={curr}
+                      className={`currency-item ${currency === curr ? 'active' : ''}`}
+                      onClick={() => {
+                        setCurrency(curr);
+                        setIsCurrencyOpen(false);
+                      }}
+                    >
+                      {curr}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
             <div className="profile-dropdown" ref={profileRef}>
               <button
                 className="icon-button"
@@ -150,6 +213,7 @@ export function Header() {
 
               {isProfileOpen && (
                 <div className="profile-menu">
+                  <Link to="/profile" className="profile-item" onClick={() => setIsProfileOpen(false)}>My Profile</Link>
                   <Link to="/login" className="profile-item" onClick={() => setIsProfileOpen(false)}>Login</Link>
                   <Link to="/register" className="profile-item" onClick={() => setIsProfileOpen(false)}>Register</Link>
                   {isAdmin && (
