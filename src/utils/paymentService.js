@@ -273,10 +273,7 @@ export const validateAmount = (amount) => {
  * Format currency for display
  */
 export const formatCurrency = (amount) => {
-  return new Intl.NumberFormat('en-KE', {
-    style: 'currency',
-    currency: 'KES',
-  }).format(amount);
+  return `Ksh ${Math.round(amount).toLocaleString()}`;
 };
 
 export default {

@@ -40,7 +40,22 @@ export function AdminPanel() {
     useEffect(() => {
       async function checkSession() {
         const { data: { session } } = await supabase.auth.getSession();
-        if (!session || session.user.email !== ADMIN_EMAIL) {
+        if (!session) {
+          navigate('/login');
+          return;
+        }
+
+        const userEmail = session.user.email;
+        if (userEmail === ADMIN_EMAIL) return;
+
+        // Check if employee
+        const { data: employee } = await supabase
+          .from('employees')
+          .select('email')
+          .eq('email', userEmail)
+          .single();
+
+        if (!employee) {
           navigate('/login');
         }
       }
@@ -52,7 +67,7 @@ export function AdminPanel() {
     phone: '',
     department: 'sales'
   });
-  const [imageFile, setImageFile] = useState(null);
+  const [imageFiles, setImageFiles] = useState([]);
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
   const [deleting, setDeleting] = useState(null);
@@ -128,8 +143,8 @@ export function AdminPanel() {
   };
 
   const uploadImage = async (file) => {
-    setUploading(true);
-    const fileName = `products/${Date.now()}-${file.name.replace(/\s+/g, '-')}`;
+    // Note: setUploading should be handled by the caller if doing bulk
+    const fileName = `products/${Date.now()}-${Math.random().toString(36).substring(7)}-${file.name.replace(/\s+/g, '-')}`;
     
     const { error } = await supabase.storage
       .from('product-images')
@@ -139,13 +154,10 @@ export function AdminPanel() {
       });
     
     if (error) {
-      setMessage({ type: 'error', text: 'Image upload failed: ' + error.message });
-      setUploading(false);
-      return null;
+      throw error;
     }
     
     const { data } = supabase.storage.from('product-images').getPublicUrl(fileName);
-    setUploading(false);
     return data.publicUrl;
   };
 
@@ -163,44 +175,57 @@ export function AdminPanel() {
       return;
     }
 
+    setUploading(true);
     let imageUrl = '/placeholders/image-placeholder.svg';
-    if (imageFile) {
-      imageUrl = await uploadImage(imageFile);
-      if (!imageUrl) return;
-    }
+    let imageUrls = [];
 
-    const productToAdd = {
-      name: newProduct.name.trim(),
-      price: parseFloat(newProduct.price),
-      category_slug: newProduct.category_slug,
-      image_url: imageUrl,
-      description: newProduct.description.trim(),
-      tags: newProduct.tags,
-      discount: parseInt(newProduct.discount) || 0,
-      trending: newProduct.trending,
-      in_stock: parseInt(newProduct.stock_quantity) > 0,
-      stock_quantity: parseInt(newProduct.stock_quantity),
-      low_stock_threshold: parseInt(newProduct.low_stock_threshold)
-    };
+    try {
+      if (imageFiles.length > 0) {
+        // Upload all selected images
+        const uploadPromises = Array.from(imageFiles).map(file => uploadImage(file));
+        imageUrls = await Promise.all(uploadPromises);
+        // Use the first image as the main image_url
+        imageUrl = imageUrls[0];
+      }
 
-    const success = await addProduct(productToAdd);
-    
-    if (success) {
-      setMessage({ type: 'success', text: '✅ Product added successfully! (Check browser console for connection details)' });
-      setNewProduct({
-        name: '',
-        price: '',
-        category_slug: 'cookware',
-        description: '',
-        tags: [],
-        discount: 0,
-        trending: false,
-        stock_quantity: 0,
-        low_stock_threshold: 5
-      });
-      setImageFile(null);
-    } else {
-      setMessage({ type: 'error', text: '❌ Failed to add product. Please check console for details.' });
+      const productToAdd = {
+        name: newProduct.name.trim(),
+        price: parseFloat(newProduct.price),
+        category_slug: newProduct.category_slug,
+        image_url: imageUrl,
+        image_urls: imageUrls,
+        description: newProduct.description.trim(),
+        tags: newProduct.tags,
+        discount: parseInt(newProduct.discount) || 0,
+        trending: newProduct.trending,
+        in_stock: parseInt(newProduct.stock_quantity) > 0,
+        stock_quantity: parseInt(newProduct.stock_quantity),
+        low_stock_threshold: parseInt(newProduct.low_stock_threshold)
+      };
+
+      const success = await addProduct(productToAdd);
+      
+      if (success) {
+        setMessage({ type: 'success', text: '✅ Product added successfully!' });
+        setNewProduct({
+          name: '',
+          price: '',
+          category_slug: 'cookware',
+          description: '',
+          tags: [],
+          discount: 0,
+          trending: false,
+          stock_quantity: 0,
+          low_stock_threshold: 5
+        });
+        setImageFiles([]);
+      } else {
+        setMessage({ type: 'error', text: '❌ Failed to add product. Please check console for details.' });
+      }
+    } catch (error) {
+      setMessage({ type: 'error', text: 'Upload failed: ' + error.message });
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -403,18 +428,19 @@ export function AdminPanel() {
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="image">Product Image</label>
+                  <label htmlFor="image">Product Images (Multiple allowed)</label>
                   <input
                     id="image"
                     type="file"
                     accept="image/*"
-                    onChange={(e) => setImageFile(e.target.files[0])}
+                    multiple
+                    onChange={(e) => setImageFiles(e.target.files)}
                   />
-                  {imageFile && (
-                    <p className="file-name">Selected: {imageFile.name}</p>
+                  {imageFiles.length > 0 && (
+                    <p className="file-name">Selected: {imageFiles.length} images</p>
                   )}
                   {uploading && (
-                    <div className="uploading">Uploading image... ⏳</div>
+                    <div className="uploading">Uploading images... ⏳</div>
                   )}
                 </div>
 

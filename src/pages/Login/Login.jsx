@@ -29,12 +29,21 @@ export function Login() {
 
     // Check if trying to log in as employee without being admin
     if (userRole === 'employee' && formData.email !== ADMIN_EMAIL) {
-      setMessage({ 
-        type: 'error', 
-        text: '❌ Only the admin can log in as an employee. Employees must be created by the admin.' 
-      });
-      setLoading(false);
-      return;
+      // Check if employee exists in database
+      const { data: employee, error: empError } = await supabase
+        .from('employees')
+        .select('email')
+        .eq('email', formData.email)
+        .single();
+      
+      if (!employee || empError) {
+        setMessage({ 
+          type: 'error', 
+          text: '❌ Access Denied: Your account is not registered as an employee.' 
+        });
+        setLoading(false);
+        return;
+      }
     }
 
     const { data, error } = await supabase.auth.signInWithPassword({
@@ -50,7 +59,7 @@ export function Login() {
 
       if (userRole === 'employee') {
         localStorage.setItem('admin_auth', 'true');
-        setMessage({ type: 'success', text: '✅ Admin login successful!' });
+        setMessage({ type: 'success', text: '✅ Login successful!' });
         setTimeout(() => navigate('/admin/add-product'), 1000);
       } else {
         // Create buyer profile in Supabase (so they appear in buyers table)
@@ -159,7 +168,7 @@ export function Login() {
           {userRole === 'employee' && (
             <div className="info-banner">
               <Briefcase size={18} />
-              <span>Only admin (kamundia2020@gmail.com) can login here. Employees are created by admin.</span>
+              <span>Login for Admin & Registered Employees only.</span>
             </div>
           )}
 
@@ -187,7 +196,10 @@ export function Login() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="password">Password</label>
+              <div className="label-row">
+                <label htmlFor="password">Password</label>
+                <Link to="/forgot-password" size={14} className="forgot-password-link">Forgot password?</Link>
+              </div>
               <input
                 id="password"
                 name="password"
@@ -207,7 +219,7 @@ export function Login() {
                   Logging in...
                 </>
               ) : (
-                `Login as ${userRole === 'buyer' ? 'Buyer' : 'Admin'}`
+                `Login as ${userRole === 'buyer' ? 'Buyer' : 'Employee'}`
               )}
             </button>
           </form>
@@ -223,7 +235,7 @@ export function Login() {
                 <Link to="/register" className="register-link">Create one now</Link>
               </>
             ) : (
-              <p className="info-text">👤 Contact admin to create an employee account</p>
+              <p className="info-text">👤 Contact admin to register your employee account</p>
             )}
           </div>
         </div>

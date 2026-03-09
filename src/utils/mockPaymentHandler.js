@@ -89,7 +89,7 @@ export const mockPaymentHandler = {
 
         resolve({
           success: true,
-          message: `Payment of KES ${amount} confirmed for order ${orderRef}`,
+          message: `Payment of Ksh ${Math.round(amount).toLocaleString()} confirmed for order ${orderRef}`,
           orderRef: orderRef,
           transactionId: `TXID_${Date.now()}`,
           status: 'PAID',

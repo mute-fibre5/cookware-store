@@ -5,6 +5,7 @@ import { ShoppingCart, ArrowLeft, Minus, Plus, CreditCard, Loader } from 'lucide
 import { useState, useEffect } from 'react';
 import { MpesaService } from '../../utils/paymentService';
 import { supabase } from '../../utils/supabaseClient';
+import { ImageGallery } from '../../components/ImageGallery';
 import './ProductDetail.css';
 
 export function ProductDetail() {
@@ -14,6 +15,7 @@ export function ProductDetail() {
   const { addToCart } = useCart();
   const [product, setProduct] = useState(null);
   const [quantity, setQuantity] = useState(1);
+  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState('mpesa');
   const [phoneNumber, setPhoneNumber] = useState('');
@@ -103,12 +105,20 @@ export function ProductDetail() {
 
       <div className="product-detail-content">
         <div className="product-image-section">
-          <img 
-            src={product.image_url} 
-            alt={product.name}
-            className="main-image"
-            onError={(e) => e.target.src = '/placeholders/image-placeholder.svg'}
-          />
+          {product.image_urls && product.image_urls.length > 0 ? (
+            <ImageGallery 
+              images={product.image_urls} 
+              selected={selectedImageIndex} 
+              onSelect={setSelectedImageIndex} 
+            />
+          ) : (
+            <img 
+              src={product.image_url} 
+              alt={product.name}
+              className="main-image"
+              onError={(e) => e.target.src = '/placeholders/image-placeholder.svg'}
+            />
+          )}
         </div>
 
         <div className="product-info-section">

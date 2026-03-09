@@ -57,6 +57,7 @@ export function ProductProvider({ children }) {
         price: newProduct.price,
         category_slug: newProduct.category_slug,
         image_url: newProduct.image_url,
+        image_urls: newProduct.image_urls || [],
         description: newProduct.description,
         in_stock: newProduct.in_stock,
         stock_quantity: newProduct.stock_quantity || 0,

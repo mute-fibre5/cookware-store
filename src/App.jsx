@@ -11,6 +11,8 @@ import { ProductDetail } from './pages/ProductDetail/ProductDetail';
 import { CartPage } from './pages/Cart/CartPage';
 import { Login } from './pages/Login/Login';
 import { Register } from './pages/Register/Register';
+import { ForgotPassword } from './pages/ForgotPassword/ForgotPassword';
+import { ResetPassword } from './pages/ResetPassword/ResetPassword';
 import { AdminPanel } from './pages/Adminpanel/AdminPanel';
 import { AdminGuard } from './components/AdminGuard/AdminGuard';
 import { CareTips } from './pages/CareTips/CareTips';
@@ -47,6 +49,8 @@ function App() {
                   <Route path="/profile" element={<Profile />} />
                   <Route path="/login" element={<Login />} />
                   <Route path="/register" element={<Register />} />
+                  <Route path="/forgot-password" element={<ForgotPassword />} />
+                  <Route path="/reset-password" element={<ResetPassword />} />
                   <Route path="/care-tips" element={<CareTips />} />
                   <Route path="/shipping" element={<Shipping />} />
                   <Route path="/returns" element={<Returns />} />

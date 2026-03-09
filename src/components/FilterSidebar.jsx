@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import { products } from '../data/products';
+import { useCurrency } from '../context/CurrencyContext';
 
 export function FilterSidebar({ filters, setFilters }) {
   const [brands, setBrands] = useState([]);
   const [materials, setMaterials] = useState([]);
+  const { formatPrice } = useCurrency();
 
   useEffect(() => {
     const uniqueBrands = [...new Set(products.map(p => p.brand))];
@@ -73,14 +75,15 @@ export function FilterSidebar({ filters, setFilters }) {
         <input 
           type="range"
           min="0"
-          max="1000"
+          max="50000"
+          step="500"
           value={filters.maxPrice}
           onChange={(e) => setFilters(prev => ({ ...prev, maxPrice: parseInt(e.target.value) }))}
           className="w-full"
         />
         <div className="flex justify-between text-sm">
-          <span>${filters.minPrice}</span>
-          <span>${filters.maxPrice}</span>
+          <span>{formatPrice(filters.minPrice)}</span>
+          <span>{formatPrice(filters.maxPrice)}</span>
         </div>
       </div>
 
@@ -105,7 +108,7 @@ export function FilterSidebar({ filters, setFilters }) {
           brand: [],
           material: [],
           minPrice: 0,
-          maxPrice: 1000,
+          maxPrice: 50000,
           rating: 0
         })}
         className="w-full border border-gray-300 py-2 rounded-lg hover:bg-gray-50"

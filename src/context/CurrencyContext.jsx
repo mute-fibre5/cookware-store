@@ -12,7 +12,7 @@ const EXCHANGE_RATES = {
 };
 
 const CURRENCY_SYMBOLS = {
-  KSH: 'KSH',
+  KSH: 'Ksh',
   USD: '$',
   EUR: '€',
   GBP: '£',

@@ -1,10 +1,12 @@
 import { useCart } from '../../context/CartContext';
+import { useCurrency } from '../../context/CurrencyContext';
 import { Link } from 'react-router-dom';
 import { Trash2, Minus, Plus, ShoppingCart, ArrowLeft } from 'lucide-react';
 import './CartPage.css';
 
 export function CartPage() {
   const { cart, updateQuantity, removeFromCart, getTotalPrice } = useCart();
+  const { formatPrice } = useCurrency();
 
   if (cart.length === 0) {
     return (
@@ -31,7 +33,7 @@ export function CartPage() {
               
               <div className="item-details">
                 <h3>{item.name}</h3>
-                <p className="item-price">${item.price.toFixed(2)}</p>
+                <p className="item-price">{formatPrice(item.price)}</p>
               </div>
               
               <div className="quantity-controls">
@@ -45,7 +47,7 @@ export function CartPage() {
               </div>
               
               <div className="item-total">
-                ${(item.price * item.quantity).toFixed(2)}
+                {formatPrice(item.price * item.quantity)}
               </div>
               
               <button 
@@ -63,7 +65,7 @@ export function CartPage() {
           <h2>Order Summary</h2>
           <div className="summary-row">
             <span>Subtotal</span>
-            <span>${getTotalPrice().toFixed(2)}</span>
+            <span>{formatPrice(getTotalPrice())}</span>
           </div>
           <div className="summary-row">
             <span>Shipping</span>
@@ -71,7 +73,7 @@ export function CartPage() {
           </div>
           <div className="summary-row total">
             <span>Total</span>
-            <span>${getTotalPrice().toFixed(2)}</span>
+            <span>{formatPrice(getTotalPrice())}</span>
           </div>
           
           <button className="checkout-btn">

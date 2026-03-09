@@ -1,33 +1,84 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { ShoppingCart, Search, ChevronDown, Menu, X, Globe } from 'lucide-react'; // Added Menu, X, Globe
+import { ShoppingCart, Search, ChevronDown, Menu, X, Globe } from 'lucide-react'; 
 import { useCart } from '../../context/CartContext';
 import { useCurrency } from '../../context/CurrencyContext';
 import { useProducts } from '../../context/ProductContext';
 import { useState, useRef, useEffect } from 'react';
-import { useMobile } from '../../hooks/useMobile'; // Added useMobile hook
+import { useMobile } from '../../hooks/useMobile'; 
+import { supabase } from '../../utils/supabaseClient';
+import { ADMIN_EMAIL } from '../../utils/constants';
 import './Header.css';
+
+const categories = [
+  ['cookware', 'Cookware'],
+  ['knives', 'Knives'],
+  ['plates', 'Plates'],
+  ['cups', 'Cups'],
+  ['glasses', 'Glasses'],
+  ['fancyplastic', 'Fancy Plastic'],
+  ['kitchenaccesories', 'Kitchen Accessories'],
+  ['decor', 'Decor'],
+  ['flaskbottles', 'Flask & Bottles'],
+  ['mats', 'Mats'],
+  ['tray', 'Tray'],
+  ['saltshakers', 'Salt Shakers'],
+  ['sugardish', 'Sugardish'],
+];
 
 export function Header() {
   const { getTotalItems } = useCart();
   const { currency, setCurrency, availableCurrencies } = useCurrency();
   const { products } = useProducts();
   const navigate = useNavigate();
-  const { isMobile } = useMobile(); // Use the hook
+  const { isMobile } = useMobile(); 
 
   const [searchQuery, setSearchQuery] = useState('');
   const [suggestions, setSuggestions] = useState([]);
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isCurrencyOpen, setIsCurrencyOpen] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false); // New state for mobile menu
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false); 
+  const [isAuthorized, setIsAuthorized] = useState(false);
 
   const categoryRef = useRef(null);
   const profileRef = useRef(null);
   const currencyRef = useRef(null);
   const searchRef = useRef(null);
-  const mobileMenuRef = useRef(null); // Ref for mobile menu (for outside click)
+  const mobileMenuRef = useRef(null); 
 
   const cartItemCount = getTotalItems();
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        setIsAuthorized(false);
+        return;
+      }
+
+      const userEmail = session.user.email;
+      if (userEmail === ADMIN_EMAIL) {
+        setIsAuthorized(true);
+        return;
+      }
+
+      const { data: employee } = await supabase
+        .from('employees')
+        .select('email')
+        .eq('email', userEmail)
+        .single();
+      
+      setIsAuthorized(!!employee);
+    };
+
+    checkAuth();
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(() => {
+      checkAuth();
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
 
   useEffect(() => {
     if (searchQuery.length > 1) {
@@ -72,13 +123,6 @@ export function Header() {
     setSearchQuery('');
     setSuggestions([]);
   };
-
-  // TODO: Replace with actual isAdmin check from AuthContext
-  // This `isAdmin` mock is temporary for demonstrating conditional rendering
-  // and should be integrated with your authentication system.
-  // If you have a global auth context, you would typically get `isAdmin` like:
-  // const { user, isAdmin } = useAuth();
-  const isAdmin = true; // Placeholder for isAdmin check
 
   return (
     <header className="header">
@@ -211,16 +255,21 @@ export function Header() {
                 />
               </button>
 
-              {isProfileOpen && (
+              {isAuthorized && (
                 <div className="profile-menu">
                   <Link to="/profile" className="profile-item" onClick={() => setIsProfileOpen(false)}>My Profile</Link>
                   <Link to="/login" className="profile-item" onClick={() => setIsProfileOpen(false)}>Login</Link>
                   <Link to="/register" className="profile-item" onClick={() => setIsProfileOpen(false)}>Register</Link>
-                  {isAdmin && (
-                    <Link to="/admin/add-product" className="profile-item admin-link" onClick={() => setIsProfileOpen(false)}>
-                      Admin Panel
-                    </Link>
-                  )}
+                  <Link to="/admin/add-product" className="profile-item admin-link" onClick={() => setIsProfileOpen(false)}>
+                    Admin Panel
+                  </Link>
+                </div>
+              )}
+              {!isAuthorized && (
+                <div className="profile-menu">
+                  <Link to="/profile" className="profile-item" onClick={() => setIsProfileOpen(false)}>My Profile</Link>
+                  <Link to="/login" className="profile-item" onClick={() => setIsProfileOpen(false)}>Login</Link>
+                  <Link to="/register" className="profile-item" onClick={() => setIsProfileOpen(false)}>Register</Link>
                 </div>
               )}
             </div>
@@ -260,8 +309,7 @@ export function Header() {
               <h3 className="mobile-menu-title">Account</h3>
               <Link to="/login" className="mobile-menu-item" onClick={() => setIsMobileMenuOpen(false)}>Login</Link>
               <Link to="/register" className="mobile-menu-item" onClick={() => setIsMobileMenuOpen(false)}>Register</Link>
-              {/* Conditional Admin Panel link - to be implemented with actual auth state */}
-              {isAdmin && (
+              {isAuthorized && (
                 <Link to="/admin/add-product" className="mobile-menu-item admin-link" onClick={() => setIsMobileMenuOpen(false)}>
                   Admin Panel
                 </Link>
