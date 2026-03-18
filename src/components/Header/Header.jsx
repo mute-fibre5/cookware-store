@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { ShoppingCart, Search, ChevronDown, Menu, X, Globe } from 'lucide-react'; 
+import { ShoppingCart, Search, ChevronDown, Menu, X } from 'lucide-react'; 
 import { useCart } from '../../context/CartContext';
 import { useCurrency } from '../../context/CurrencyContext';
 import { useProducts } from '../../context/ProductContext';
@@ -36,6 +36,7 @@ export function Header() {
   const [suggestions, setSuggestions] = useState([]);
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [profileDropdownHovered, setProfileDropdownHovered] = useState(false);
   const [isCurrencyOpen, setIsCurrencyOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false); 
   const [isAuthorized, setIsAuthorized] = useState(false);
@@ -94,10 +95,9 @@ export function Header() {
   const handleOutside = (e) => {
     // Close dropdowns
     if (!categoryRef.current?.contains(e.target)) setIsCategoryOpen(false);
-    if (!profileRef.current?.contains(e.target)) setIsProfileOpen(false);
+    if (!profileRef.current?.contains(e.target) && !profileDropdownHovered) setIsProfileOpen(false);
     if (!currencyRef.current?.contains(e.target)) setIsCurrencyOpen(false);
     if (!searchRef.current?.contains(e.target)) setSuggestions([]);
-    
     // Close mobile menu if clicked outside and it's open
     if (isMobileMenuOpen && mobileMenuRef.current && !mobileMenuRef.current.contains(e.target) && e.target.className !== 'mobile-menu-toggle') {
       setIsMobileMenuOpen(false);
@@ -149,35 +149,32 @@ export function Header() {
           </Link>
 
           {/* SEARCH (WITH AUTOCOMPLETE) */}
-          <div className="search-container" ref={searchRef}>
-            <form className="search-form" onSubmit={handleSearch}>
-              <Search size={18} className="search-icon" />
-              <input
-                type="search"
-                className="search-input"
-                placeholder="Search kitchenware..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-            </form>
-            {suggestions.length > 0 && (
-              <div className="search-suggestions">
-                {suggestions.map(product => (
-                  <div 
-                    key={product.id} 
-                    className="suggestion-item"
-                    onClick={() => handleSuggestionClick(product)}
-                  >
-                    <img src={product.image_url} alt={product.name} className="suggestion-img" />
-                    <div className="suggestion-info">
-                      <span className="suggestion-name">{product.name}</span>
-                      <span className="suggestion-category">{product.category_slug}</span>
-                    </div>
+          <form className="search-form" onSubmit={handleSearch} ref={searchRef}>
+            <input
+              type="search"
+              className="search-input"
+              placeholder="Search..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </form>
+          {suggestions.length > 0 && (
+            <div className="search-suggestions">
+              {suggestions.map(product => (
+                <div 
+                  key={product.id} 
+                  className="suggestion-item"
+                  onClick={() => handleSuggestionClick(product)}
+                >
+                  <img src={product.image_url} alt={product.name} className="suggestion-img" />
+                  <div className="suggestion-info">
+                    <span className="suggestion-name">{product.name}</span>
+                    <span className="suggestion-category">{product.category_slug}</span>
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
+                </div>
+              ))}
+            </div>
+          )}
 
           {/* CATEGORY */}
           <div className="category-dropdown" ref={categoryRef}>
@@ -208,38 +205,18 @@ export function Header() {
 
           {/* ICONS (SAME HEIGHT) */}
           <div className="icon-group">
-            {/* Currency Selector */}
-            <div className="currency-dropdown" ref={currencyRef}>
-              <button
-                className="icon-button"
-                onClick={() => setIsCurrencyOpen(v => !v)}
-                aria-haspopup="true"
-                aria-expanded={isCurrencyOpen}
-                title="Change Currency"
-              >
-                <Globe size={20} />
-                <span className="currency-label">{currency}</span>
-              </button>
-
-              {isCurrencyOpen && (
-                <div className="currency-menu">
-                  {availableCurrencies.map(curr => (
-                    <button
-                      key={curr}
-                      className={`currency-item ${currency === curr ? 'active' : ''}`}
-                      onClick={() => {
-                        setCurrency(curr);
-                        setIsCurrencyOpen(false);
-                      }}
-                    >
-                      {curr}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div className="profile-dropdown" ref={profileRef}>
+            <div
+              className="profile-dropdown"
+              ref={profileRef}
+              onMouseEnter={() => {
+                setProfileDropdownHovered(true);
+                setIsProfileOpen(true);
+              }}
+              onMouseLeave={() => {
+                setProfileDropdownHovered(false);
+                setIsProfileOpen(false);
+              }}
+            >
               <button
                 className="icon-button"
                 onClick={() => setIsProfileOpen(v => !v)}
@@ -254,18 +231,7 @@ export function Header() {
                   decoding="sync"
                 />
               </button>
-
-              {isAuthorized && (
-                <div className="profile-menu">
-                  <Link to="/profile" className="profile-item" onClick={() => setIsProfileOpen(false)}>My Profile</Link>
-                  <Link to="/login" className="profile-item" onClick={() => setIsProfileOpen(false)}>Login</Link>
-                  <Link to="/register" className="profile-item" onClick={() => setIsProfileOpen(false)}>Register</Link>
-                  <Link to="/admin/add-product" className="profile-item admin-link" onClick={() => setIsProfileOpen(false)}>
-                    Admin Panel
-                  </Link>
-                </div>
-              )}
-              {!isAuthorized && (
+              {isProfileOpen && (
                 <div className="profile-menu">
                   <Link to="/profile" className="profile-item" onClick={() => setIsProfileOpen(false)}>My Profile</Link>
                   <Link to="/login" className="profile-item" onClick={() => setIsProfileOpen(false)}>Login</Link>

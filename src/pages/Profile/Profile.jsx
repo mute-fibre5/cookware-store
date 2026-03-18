@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react';
-import { supabase } from '../utils/supabaseClient';
-import { User, Package, MapPin, Heart, LogOut, ChevronRight } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { useCurrency } from '../context/CurrencyContext';
-import './Profile.css';
+import { useState, useEffect } from "react";
+import { supabase } from "../../utils/supabaseClient";
+import { User, Package, MapPin, Heart, LogOut, ChevronRight } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { useCurrency } from "../../context/CurrencyContext";
+import "./Profile.css";
 
 export function Profile() {
   const navigate = useNavigate();
