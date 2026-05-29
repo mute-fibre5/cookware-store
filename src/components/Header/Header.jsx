@@ -1,10 +1,10 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { ShoppingCart, Search, ChevronDown, Menu, X } from 'lucide-react'; 
+import { ShoppingCart, Search, ChevronDown, Menu, X } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useCurrency } from '../../context/CurrencyContext';
 import { useProducts } from '../../context/ProductContext';
 import { useState, useRef, useEffect } from 'react';
-import { useMobile } from '../../hooks/useMobile'; 
+import { useMobile } from '../../hooks/useMobile';
 import { supabase } from '../../utils/supabaseClient';
 import { ADMIN_EMAIL } from '../../utils/constants';
 import './Header.css';
@@ -30,61 +30,51 @@ export function Header() {
   const { currency, setCurrency, availableCurrencies } = useCurrency();
   const { products } = useProducts();
   const navigate = useNavigate();
-  const { isMobile } = useMobile(); 
+  const { isMobile } = useMobile();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [suggestions, setSuggestions] = useState([]);
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [profileDropdownHovered, setProfileDropdownHovered] = useState(false);
-  const [isCurrencyOpen, setIsCurrencyOpen] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false); 
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isAuthorized, setIsAuthorized] = useState(false);
 
   const categoryRef = useRef(null);
   const profileRef = useRef(null);
-  const currencyRef = useRef(null);
   const searchRef = useRef(null);
-  const mobileMenuRef = useRef(null); 
+  const mobileMenuRef = useRef(null);
 
   const cartItemCount = getTotalItems();
 
   useEffect(() => {
     const checkAuth = async () => {
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session) {
-        setIsAuthorized(false);
-        return;
-      }
+      if (!session) { setIsAuthorized(false); return; }
 
       const userEmail = session.user.email;
-      if (userEmail === ADMIN_EMAIL) {
-        setIsAuthorized(true);
-        return;
-      }
+      if (userEmail === ADMIN_EMAIL) { setIsAuthorized(true); return; }
 
       const { data: employee } = await supabase
         .from('employees')
         .select('email')
         .eq('email', userEmail)
         .single();
-      
+
       setIsAuthorized(!!employee);
     };
 
     checkAuth();
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(() => {
-      checkAuth();
-    });
-
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(() => checkAuth());
     return () => subscription.unsubscribe();
   }, []);
 
   useEffect(() => {
     if (searchQuery.length > 1) {
+      const normalizedQuery = searchQuery.replace(/[\u202E\u202D\u202C]/g, '').toLowerCase();
       const filtered = products
-        .filter(p => p.name.toLowerCase().includes(searchQuery.toLowerCase()))
+        .filter(p => p.name.toLowerCase().includes(normalizedQuery))
         .slice(0, 5);
       setSuggestions(filtered);
     } else {
@@ -93,13 +83,15 @@ export function Header() {
   }, [searchQuery, products]);
 
   const handleOutside = (e) => {
-    // Close dropdowns
     if (!categoryRef.current?.contains(e.target)) setIsCategoryOpen(false);
     if (!profileRef.current?.contains(e.target) && !profileDropdownHovered) setIsProfileOpen(false);
-    if (!currencyRef.current?.contains(e.target)) setIsCurrencyOpen(false);
     if (!searchRef.current?.contains(e.target)) setSuggestions([]);
-    // Close mobile menu if clicked outside and it's open
-    if (isMobileMenuOpen && mobileMenuRef.current && !mobileMenuRef.current.contains(e.target) && e.target.className !== 'mobile-menu-toggle') {
+    if (
+      isMobileMenuOpen &&
+      mobileMenuRef.current &&
+      !mobileMenuRef.current.contains(e.target) &&
+      e.target.className !== 'mobile-menu-toggle'
+    ) {
       setIsMobileMenuOpen(false);
     }
   };
@@ -107,15 +99,16 @@ export function Header() {
   useEffect(() => {
     document.addEventListener('mousedown', handleOutside);
     return () => document.removeEventListener('mousedown', handleOutside);
-  }, [isMobileMenuOpen]); // Added isMobileMenuOpen to dependency array
+  }, [isMobileMenuOpen, profileDropdownHovered]);
 
   const handleSearch = (e) => {
     e.preventDefault();
     if (!searchQuery.trim()) return;
-    navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
+    const normalizedQuery = searchQuery.trim().replace(/[\u202E\u202D\u202C]/g, '');
+    navigate(`/search?q=${encodeURIComponent(normalizedQuery)}`);
     setSearchQuery('');
     setSuggestions([]);
-    if (isMobileMenuOpen) setIsMobileMenuOpen(false); // Close mobile menu on search
+    if (isMobileMenuOpen) setIsMobileMenuOpen(false);
   };
 
   const handleSuggestionClick = (product) => {
@@ -125,10 +118,11 @@ export function Header() {
   };
 
   return (
-    <header className="header">
+    <header>
       <div className="header-container">
         <div className="header-row">
 
+          {/* MOBILE MENU TOGGLE */}
           {isMobile && (
             <button
               className="icon-button mobile-menu-toggle"
@@ -148,100 +142,127 @@ export function Header() {
             />
           </Link>
 
-          {/* SEARCH (WITH AUTOCOMPLETE) */}
+          {!isMobile && <div className="header-divider" />}
+
+          {/* SEARCH */}
           <form className="search-form" onSubmit={handleSearch} ref={searchRef}>
             <input
-              type="search"
+              type="text"
+              inputMode="search"
               className="search-input"
-              placeholder="Search..."
+              placeholder="Search products..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck="false"
+              autoCapitalize="none"
+              dir="ltr"
+              onChange={(e) => {
+                let value = e.target.value;
+                if (value) value = value.replace(/[\u202E\u202D\u202C]/g, '');
+                setSearchQuery(value);
+              }}
             />
-          </form>
-          {suggestions.length > 0 && (
-            <div className="search-suggestions">
-              {suggestions.map(product => (
-                <div 
-                  key={product.id} 
-                  className="suggestion-item"
-                  onClick={() => handleSuggestionClick(product)}
-                >
-                  <img src={product.image_url} alt={product.name} className="suggestion-img" />
-                  <div className="suggestion-info">
-                    <span className="suggestion-name">{product.name}</span>
-                    <span className="suggestion-category">{product.category_slug}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* CATEGORY */}
-          <div className="category-dropdown" ref={categoryRef}>
-            <button
-              className="category-btn"
-              onClick={() => setIsCategoryOpen(v => !v)}
-              aria-haspopup="true"
-              aria-expanded={isCategoryOpen}
-            >
-              Categories <ChevronDown size={16} />
+            <button type="submit" className="search-button" aria-label="Search">
+              <Search size={15} />
             </button>
 
-            {isCategoryOpen && (
-              <div className="category-menu">
-                {categories.map(([slug, label]) => (
-                  <Link
-                    key={slug}
-                    to={`/category/${slug}`}
-                    className="category-item"
-                    onClick={() => setIsCategoryOpen(false)}
+            {suggestions.length > 0 && (
+              <div className="search-suggestions">
+                {suggestions.map(product => (
+                  <div
+                    key={product.id}
+                    className="suggestion-item"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      handleSuggestionClick(product);
+                    }}
                   >
-                    {label}
-                  </Link>
+                    <img
+                      src={product.image_url}
+                      alt={product.name}
+                      className="suggestion-img"
+                    />
+                    <div className="suggestion-info">
+                      <span className="suggestion-name">{product.name}</span>
+                      <span className="suggestion-category">{product.category_slug}</span>
+                    </div>
+                  </div>
                 ))}
               </div>
             )}
-          </div>
+          </form>
 
-          {/* ICONS (SAME HEIGHT) */}
+          {/* CATEGORY */}
+          {!isMobile && (
+            <div className="category-dropdown" ref={categoryRef}>
+              <button
+                className="category-btn"
+                onClick={() => setIsCategoryOpen(v => !v)}
+                aria-haspopup="true"
+                aria-expanded={isCategoryOpen}
+              >
+                Collections <ChevronDown size={14} />
+              </button>
+
+              {isCategoryOpen && (
+                <div className="category-menu">
+                  {categories.map(([slug, label]) => (
+                    <Link
+                      key={slug}
+                      to={`/category/${slug}`}
+                      className="category-item"
+                      onClick={() => setIsCategoryOpen(false)}
+                    >
+                      {label}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ICONS */}
           <div className="icon-group">
+            {/* PROFILE */}
             <div
               className="profile-dropdown"
               ref={profileRef}
-              onMouseEnter={() => {
-                setProfileDropdownHovered(true);
-                setIsProfileOpen(true);
-              }}
-              onMouseLeave={() => {
-                setProfileDropdownHovered(false);
-                setIsProfileOpen(false);
-              }}
+              onMouseEnter={() => { setProfileDropdownHovered(true); setIsProfileOpen(true); }}
+              onMouseLeave={() => { setProfileDropdownHovered(false); setIsProfileOpen(false); }}
             >
               <button
                 className="icon-button"
                 onClick={() => setIsProfileOpen(v => !v)}
                 aria-haspopup="true"
                 aria-expanded={isProfileOpen}
+                aria-label="Profile menu"
               >
-                <img 
-                  src="Image/profile.png" 
-                  alt="Profile" 
-                  className="profile-icon-img" 
+                <img
+                  src="Image/profile.png"
+                  alt="Profile"
+                  className="profile-icon-img"
                   loading="eager"
                   decoding="sync"
                 />
               </button>
+
               {isProfileOpen && (
                 <div className="profile-menu">
                   <Link to="/profile" className="profile-item" onClick={() => setIsProfileOpen(false)}>My Profile</Link>
                   <Link to="/login" className="profile-item" onClick={() => setIsProfileOpen(false)}>Login</Link>
                   <Link to="/register" className="profile-item" onClick={() => setIsProfileOpen(false)}>Register</Link>
+                  {isAuthorized && (
+                    <Link to="/admin/add-product" className="profile-item admin-link" onClick={() => setIsProfileOpen(false)}>
+                      Admin Panel
+                    </Link>
+                  )}
                 </div>
               )}
             </div>
-            
 
-            <Link to="/cart" className="icon-button cart-button">
+            {/* CART */}
+            <Link to="/cart" className="icon-button cart-button" aria-label="Cart">
               <ShoppingCart size={20} />
               {cartItemCount > 0 && (
                 <span className="cart-badge">{cartItemCount}</span>
@@ -252,12 +273,12 @@ export function Header() {
         </div>
       </div>
 
+      {/* MOBILE MENU */}
       {isMobile && isMobileMenuOpen && (
         <div className="mobile-menu-overlay" ref={mobileMenuRef}>
           <div className="mobile-menu">
-            {/* Categories */}
             <div className="mobile-menu-section">
-              <h3 className="mobile-menu-title">Categories</h3>
+              <h3 className="mobile-menu-title">Collections</h3>
               {categories.map(([slug, label]) => (
                 <Link
                   key={slug}
@@ -270,19 +291,17 @@ export function Header() {
               ))}
             </div>
 
-            {/* Profile/Auth Links */}
             <div className="mobile-menu-section">
               <h3 className="mobile-menu-title">Account</h3>
               <Link to="/login" className="mobile-menu-item" onClick={() => setIsMobileMenuOpen(false)}>Login</Link>
               <Link to="/register" className="mobile-menu-item" onClick={() => setIsMobileMenuOpen(false)}>Register</Link>
               {isAuthorized && (
-                <Link to="/admin/add-product" className="mobile-menu-item admin-link" onClick={() => setIsMobileMenuOpen(false)}>
+                <Link to="/admin/add-product" className="mobile-menu-item" onClick={() => setIsMobileMenuOpen(false)}>
                   Admin Panel
                 </Link>
               )}
             </div>
 
-            {/* Other static links */}
             <div className="mobile-menu-section">
               <h3 className="mobile-menu-title">Information</h3>
               <Link to="/care-tips" className="mobile-menu-item" onClick={() => setIsMobileMenuOpen(false)}>Care Tips</Link>

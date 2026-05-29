@@ -17,6 +17,9 @@ export default defineConfig(({ mode }) => {
       port: 5173,
       host: 'localhost',
       strictPort: false,
+      middlewareMode: false,
+      // SPA fallback for client-side routing
+      middleware: [],
     },
     build: {
       target: 'esnext',
@@ -35,6 +38,7 @@ export default defineConfig(({ mode }) => {
     preview: {
       port: 4173,
       host: 'localhost',
+      middlewareMode: false,
     },
   };
 });

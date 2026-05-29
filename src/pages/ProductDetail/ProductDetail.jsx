@@ -126,11 +126,9 @@ export function ProductDetail() {
           
           <div className="product-meta">
             <span className="category-badge">{product.category_slug}</span>
-            {product.in_stock ? (
-              <span className="stock-badge in-stock">In Stock</span>
-            ) : (
-              <span className="stock-badge out-of-stock">Out of Stock</span>
-            )}
+            <span className={`stock-badge ${product.stock_quantity > 0 ? 'in-stock' : 'out-of-stock'}`}>
+              {product.stock_quantity || 0} in stock
+            </span>
           </div>
 
           <div className="product-price">KES {product.price.toLocaleString()}</div>
@@ -144,14 +142,14 @@ export function ProductDetail() {
             <div className="quantity-selector">
               <button 
                 onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                disabled={!product.in_stock}
+                disabled={product.stock_quantity <= 0}
               >
                 <Minus size={16} />
               </button>
               <span className="quantity-display">{quantity}</span>
               <button 
                 onClick={() => setQuantity(quantity + 1)}
-                disabled={!product.in_stock}
+                disabled={product.stock_quantity <= 0}
               >
                 <Plus size={16} />
               </button>
@@ -165,7 +163,7 @@ export function ProductDetail() {
               <button 
                 className="add-to-cart-btn"
                 onClick={() => addToCart(product, quantity)}
-                disabled={!product.in_stock}
+                disabled={product.stock_quantity <= 0}
               >
                 <ShoppingCart size={20} />
                 Add to Cart
@@ -174,7 +172,7 @@ export function ProductDetail() {
               <button 
                 className="pay-now-btn"
                 onClick={() => setShowPaymentModal(true)}
-                disabled={!product.in_stock}
+                disabled={product.stock_quantity <= 0}
               >
                 <CreditCard size={20} />
                 Pay Now

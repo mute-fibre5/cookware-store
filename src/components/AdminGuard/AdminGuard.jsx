@@ -176,27 +176,8 @@ export function AdminGuard({ children }) {
 
   // User is logged in AND is authorized - show admin panel
   return (
-    <div style={{ position: 'relative' }}>
-      <button 
-        onClick={handleLogout} 
-        className="logout-floating-btn"
-        style={{
-          position: 'fixed',
-          top: '90px',
-          right: '20px',
-          background: '#e74c3c',
-          color: 'white',
-          border: 'none',
-          padding: '0.5rem 1rem',
-          borderRadius: '6px',
-          cursor: 'pointer',
-          zIndex: 1000,
-          fontWeight: 600
-        }}
-      >
-        Logout
-      </button>
+    <>
       {children}
-    </div>
+    </>
   );
 }
