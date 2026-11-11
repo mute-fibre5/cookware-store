@@ -20,12 +20,12 @@ export function Footer() {
               <div className="footer-section brand-section">
                 <Link to="/" className="footer-logo">
                   <img 
-                    src="/Image/Advenco Logo-1.png" 
-                    alt="Advenco" 
+                    src="/Image/cookware-logo.svg" 
+                    alt="Cookware" 
                     className="footer-logo-img"
                     onError={(e) => e.src = '/placeholders/logo-placeholder.svg'}
                   />
-                  <span>Advenco Global</span>
+                  <span>Cookware</span>
                 </Link>
                 <p className="tagline">Premium Kitchenware & Hotel Supplies Since 2018</p>
                 <p className="address">
@@ -76,9 +76,9 @@ export function Footer() {
                     </a>
                   </li>
                   <li>
-                    <a href="https://youtube.com/@advencokichenwish" target="_blank" rel="noopener noreferrer">
+                    <a href="https://youtube.com/@cookwarekichenwish" target="_blank" rel="noopener noreferrer">
                       <Youtube size={16} />
-                      <span>YouTube: advencokichenwish</span>
+                      <span>YouTube: cookwarekichenwish</span>
                     </a>
                   </li>
                   <li>
@@ -102,15 +102,15 @@ export function Footer() {
                 <ul className="contact-list">
                   <li>
                     <Phone size={16} />
-                    <a href="tel:+254726380266">+254 726 380 266</a>
+                    <a href="tel:+254708542589">+254 708 542 589</a>
                   </li>
                   <li>
                     <Mail size={16} />
-                    <a href="mailto:advencokitchenwish@gmail.com">advencokitchenwish@gmail.com</a>
+                    <a href="mailto:kamundia2020@gmail.com">cookwarekitchenwish@gmail.com</a>
                   </li>
                   <li>
                     <MessageCircle size={16} />
-                    <a href="https://wa.me/254726380266" target="_blank" rel="noopener noreferrer">WhatsApp: 0726 380 266</a>
+                    <a href="https://wa.me/254708542589" target="_blank" rel="noopener noreferrer">WhatsApp: 0708542589</a>
                   </li>
                   <li>
                     <MapPin size={16} />
@@ -130,7 +130,7 @@ export function Footer() {
         {/* Bottom Bar with Policy Links */}
         <div className="footer-bottom">
           <div className="container">
-            <p>&copy; 2026 Advenco Global. Kitchenware. Hotel Supplies. Decor. All rights reserved.</p>
+            <p>&copy; 2026 Cookware. Kitchenware. Hotel Supplies. Decor. All rights reserved.</p>
             <div className="footer-links">
               <Link to="/privacy">Privacy Policy</Link>
               <Link to="/terms">Terms of Service</Link>
@@ -142,7 +142,7 @@ export function Footer() {
 
       {/* WhatsApp Float Button */}
       <a 
-        href="https://wa.me/254726380266?text=Hello%20Advenco%20Global,%20I%20need%20help%20choosing%20kitchenware" 
+        href="https://wa.me/254708542589?text=Hello%20Cookware,%20I%20need%20help%20choosing%20kitchenware" 
         target="_blank" 
         rel="noopener noreferrer" 
         className="whatsapp-float"

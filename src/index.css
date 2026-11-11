@@ -13,7 +13,7 @@ html {
 
 body {
   font-family: var(--font-family-primary);
-  background: linear-gradient(135deg, #f8f9fa 0%, #ecf0f1 100%);
+  background: #ffffff;
   color: var(--darker-gray);
   line-height: var(--line-height-normal);
   font-size: var(--font-size-base);
@@ -70,7 +70,7 @@ p {
 }
 
 a {
-  color: var(--primary-blue);
+  color: var(--primary-green);
   text-decoration: none;
   transition: color var(--transition-fast);
 }
@@ -112,7 +112,7 @@ button:disabled, .btn:disabled {
 
 .btn-primary:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: var(--shadow-blue);
+  box-shadow: var(--shadow-green);
 }
 
 .btn-success {
@@ -145,14 +145,14 @@ button:disabled, .btn:disabled {
 
 .btn-secondary:hover:not(:disabled) {
   background: var(--white);
-  border-color: var(--primary-blue);
-  color: var(--primary-blue);
+  border-color: var(--primary-green);
+  color: var(--primary-green);
 }
 
 .btn-outline {
   background: transparent;
-  color: var(--primary-blue);
-  border: 2px solid var(--primary-blue);
+  color: var(--primary-green);
+  border: 2px solid var(--primary-green);
 }
 
 .btn-outline:hover:not(:disabled) {
@@ -177,7 +177,7 @@ input, textarea, select {
 
 input:focus, textarea:focus, select:focus {
   outline: none;
-  border-color: var(--primary-blue);
+  border-color: var(--primary-green);
   box-shadow: 0 0 0 3px var(--info-light);
 }
 

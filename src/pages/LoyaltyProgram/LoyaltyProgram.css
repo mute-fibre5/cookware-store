@@ -6,13 +6,13 @@
 }
 
 .loyalty-hero {
-  background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+  background: linear-gradient(135deg, #15803d 0%, #166534 100%);
   color: white;
   padding: 4rem 2rem;
   border-radius: 16px;
   text-align: center;
   margin-bottom: 3rem;
-  box-shadow: 0 8px 32px rgba(52, 152, 219, 0.3);
+  box-shadow: 0 8px 32px rgba(21, 128, 61, 0.3);
 }
 
 .loyalty-hero h1 {
@@ -31,7 +31,7 @@
   padding: 2rem;
   margin-bottom: 3rem;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
-  border: 1px solid rgba(52, 152, 219, 0.1);
+  border: 1px solid rgba(21, 128, 61, 0.1);
 }
 
 .loyalty-header {
@@ -48,7 +48,7 @@
 }
 
 .tier-badge {
-  background: linear-gradient(135deg, var(--tier-color), rgba(52, 152, 219, 0.3));
+  background: linear-gradient(135deg, var(--tier-color), rgba(21, 128, 61, 0.3));
   color: white;
   padding: 1rem 2rem;
   border-radius: 12px;
@@ -90,7 +90,7 @@
 .stat .value {
   font-size: 1.8rem;
   font-weight: 700;
-  color: #3498db;
+  color: #15803d;
 }
 
 .progress-section {
@@ -114,7 +114,7 @@
 
 .progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #3498db, #2980b9);
+  background: linear-gradient(90deg, #15803d, #166534);
   transition: width 0.5s ease;
   border-radius: 6px;
 }
@@ -137,8 +137,8 @@
 }
 
 .benefit-card {
-  background: linear-gradient(135deg, rgba(52, 152, 219, 0.05), rgba(41, 128, 185, 0.05));
-  border: 1px solid rgba(52, 152, 219, 0.1);
+  background: linear-gradient(135deg, rgba(21, 128, 61, 0.05), rgba(22, 101, 52, 0.05));
+  border: 1px solid rgba(21, 128, 61, 0.1);
   border-radius: 12px;
   padding: 1.5rem;
   text-align: center;
@@ -147,11 +147,11 @@
 
 .benefit-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 8px 24px rgba(52, 152, 219, 0.15);
+  box-shadow: 0 8px 24px rgba(21, 128, 61, 0.15);
 }
 
 .benefit-card svg {
-  color: #3498db;
+  color: #15803d;
   margin-bottom: 1rem;
 }
 
@@ -190,14 +190,14 @@
 
 .tier-card.active {
   border-color: var(--tier-color);
-  background: linear-gradient(135deg, rgba(52, 152, 219, 0.05), rgba(41, 128, 185, 0.05));
-  box-shadow: 0 8px 24px rgba(52, 152, 219, 0.2);
+  background: linear-gradient(135deg, rgba(21, 128, 61, 0.05), rgba(22, 101, 52, 0.05));
+  box-shadow: 0 8px 24px rgba(21, 128, 61, 0.2);
   transform: scale(1.05);
 }
 
 .tier-card:hover {
   border-color: var(--tier-color);
-  box-shadow: 0 8px 24px rgba(52, 152, 219, 0.15);
+  box-shadow: 0 8px 24px rgba(21, 128, 61, 0.15);
 }
 
 .tier-header {
@@ -239,7 +239,7 @@
 
 .rewards-section {
   margin-bottom: 3rem;
-  background: linear-gradient(135deg, rgba(52, 152, 219, 0.05), rgba(41, 128, 185, 0.05));
+  background: linear-gradient(135deg, rgba(21, 128, 61, 0.05), rgba(22, 101, 52, 0.05));
   padding: 3rem 2rem;
   border-radius: 16px;
 }
@@ -268,11 +268,11 @@
 
 .reward-card:hover {
   transform: translateY(-8px);
-  box-shadow: 0 8px 24px rgba(52, 152, 219, 0.2);
+  box-shadow: 0 8px 24px rgba(21, 128, 61, 0.2);
 }
 
 .reward-card svg {
-  color: #3498db;
+  color: #15803d;
   margin-bottom: 1rem;
 }
 
@@ -309,13 +309,13 @@
   background: white;
   border-radius: 12px;
   padding: 2rem;
-  border-left: 4px solid #3498db;
+  border-left: 4px solid #15803d;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
   transition: all 0.3s ease;
 }
 
 .faq-item:hover {
-  box-shadow: 0 8px 24px rgba(52, 152, 219, 0.15);
+  box-shadow: 0 8px 24px rgba(21, 128, 61, 0.15);
   transform: translateX(4px);
 }
 

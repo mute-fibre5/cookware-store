@@ -1,17 +1,17 @@
 .season-bundling {
   min-height: 100vh;
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  background: linear-gradient(135deg, #f5f7fa 0%, #ffffff 100%);
   padding: 40px 20px;
 }
 
 .bundling-header {
-  background: linear-gradient(135deg, #1976d2 0%, #0d47a1 100%);
+  background: linear-gradient(135deg, #15803d 0%, #166534 100%);
   color: white;
   padding: 60px 20px;
   border-radius: 12px;
   margin-bottom: 40px;
   text-align: center;
-  box-shadow: 0 8px 24px rgba(25, 118, 210, 0.3);
+  box-shadow: 0 8px 24px rgba(21, 128, 61, 0.3);
 }
 
 .bundling-header h1 {
@@ -59,7 +59,7 @@
 }
 
 .bundle-scroll::-webkit-scrollbar-thumb {
-  background: #1976d2;
+  background: #15803d;
   border-radius: 10px;
 }
 
@@ -79,15 +79,15 @@
 }
 
 .bundle-btn:hover {
-  background: #e8f1ff;
-  border-color: #1976d2;
+  background: #dcfce7;
+  border-color: #15803d;
 }
 
 .bundle-btn.active {
   background: white;
-  border-color: #1976d2;
-  color: #1976d2;
-  box-shadow: 0 2px 8px rgba(25, 118, 210, 0.2);
+  border-color: #15803d;
+  color: #15803d;
+  box-shadow: 0 2px 8px rgba(21, 128, 61, 0.2);
 }
 
 .bundle-icon {
@@ -128,7 +128,7 @@
   display: flex;
   align-items: center;
   gap: 15px;
-  color: #1976d2;
+  color: #15803d;
 }
 
 .price-filter {
@@ -165,13 +165,13 @@
 }
 
 .sort-select:hover {
-  border-color: #1976d2;
+  border-color: #15803d;
 }
 
 .view-toggle {
   display: flex;
   gap: 5px;
-  background: #e8f1ff;
+  background: #dcfce7;
   padding: 4px;
   border-radius: 6px;
 }
@@ -188,7 +188,7 @@
 
 .view-btn.active {
   background: white;
-  color: #1976d2;
+  color: #15803d;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
@@ -220,7 +220,7 @@
 }
 
 .product-item:hover {
-  box-shadow: 0 8px 24px rgba(25, 118, 210, 0.2);
+  box-shadow: 0 8px 24px rgba(21, 128, 61, 0.2);
   transform: translateY(-4px);
 }
 

@@ -114,9 +114,7 @@ http://YOUR_IP:5173
 
 ### Add App Icons (Important!)
 You need to create icons and save to `public/Image/`:
-- `icon-192.png` (192×192)
-- `icon-512.png` (512×512)
-- `icon-maskable.png` (192×192)
+- `cookware-icon.svg` (scalable browser and PWA icon)
 
 **Free tools:** PWA Builder, Favicon Generator, Canva
 

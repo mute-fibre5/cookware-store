@@ -32,7 +32,7 @@ export function ProductCard({ product }) {
         {isLowStock && (
           <div className="low-stock-tag">
             <AlertCircle size={14} />
-            <span>Low Stock</span>
+            <span>Only {product.stock_quantity} left</span>
           </div>
         )}
       </div>
@@ -42,6 +42,11 @@ export function ProductCard({ product }) {
         
         <div className="product-meta">
           <span className="category-badge">{product.category_slug}</span>
+          {product.stock_quantity > 0 ? (
+            <span className="stock-badge in-stock">In Stock</span>
+          ) : (
+            <span className="stock-badge out-of-stock">Out of Stock</span>
+          )}
         </div>
 
         <p className="product-price">{formatPrice(product.price)}</p>

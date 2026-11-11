@@ -79,8 +79,8 @@
 }
 
 .profile-nav button.active {
-  background: #e7f3ff;
-  color: #007bff;
+  background: #dcfce7;
+  color: #15803d;
   font-weight: 600;
 }
 
@@ -145,7 +145,7 @@
 }
 
 .order-status.processing { background: #fff3cd; color: #856404; }
-.order-status.shipped { background: #d1ecf1; color: #0c5460; }
+.order-status.shipped { background: #dcfce7; color: #166534; }
 .order-status.delivered { background: #d4edda; color: #155724; }
 .order-status.cancelled { background: #f8d7da; color: #721c24; }
 
@@ -211,7 +211,7 @@
 }
 
 .empty-state button {
-  background: #007bff;
+  background: #15803d;
   color: white;
   border: none;
   padding: 0.8rem 2rem;
@@ -235,7 +235,7 @@
 }
 
 .address-card.default {
-  border-color: #007bff;
+  border-color: #15803d;
   background: #f0f7ff;
 }
 
@@ -253,7 +253,7 @@
   position: absolute;
   top: 1rem;
   right: 1rem;
-  background: #007bff;
+  background: #15803d;
   color: white;
   font-size: 0.7rem;
   padding: 0.2rem 0.5rem;
@@ -276,8 +276,8 @@
 }
 
 .add-address-card:hover {
-  border-color: #007bff;
-  color: #007bff;
+  border-color: #15803d;
+  color: #15803d;
   background: #f8f9fa;
 }
 
@@ -309,7 +309,7 @@
 }
 
 .wishlist-card p {
-  color: #007bff;
+  color: #15803d;
   font-weight: 700;
   margin-bottom: 1rem;
 }
@@ -317,16 +317,16 @@
 .wishlist-card button {
   width: 100%;
   padding: 0.6rem;
-  border: 1px solid #007bff;
+  border: 1px solid #15803d;
   background: white;
-  color: #007bff;
+  color: #15803d;
   border-radius: 6px;
   cursor: pointer;
   font-weight: 600;
 }
 
 .wishlist-card button:hover {
-  background: #007bff;
+  background: #15803d;
   color: white;
 }
 

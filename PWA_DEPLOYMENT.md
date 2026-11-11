@@ -40,25 +40,13 @@ Test:
 
 ### 3. Deploy to Hosting
 
-#### Option A: Vercel (Recommended for Vite)
-```bash
-npm i -g vercel
-vercel
-```
-
-Vercel automatically:
-- Enables HTTPS
-- Optimizes builds
-- Caches assets
-- Serves service worker correctly
-
-#### Option B: Netlify
+#### Option A: Netlify
 ```bash
 npm i -g netlify-cli
 netlify deploy --prod --dir=dist
 ```
 
-#### Option C: Traditional Hosting (Apache/Nginx)
+#### Option B: Traditional Hosting (Apache/Nginx)
 
 **Important:** Configure server to serve files correctly:
 
@@ -177,7 +165,7 @@ server {
 PWA requires HTTPS in production. Options:
 
 ### Free HTTPS
-- **Vercel/Netlify:** Automatic
+- **Netlify:** Automatic
 - **Let's Encrypt:** Free SSL certificates
 - **Cloudflare:** Free tier includes HTTPS
 - **AWS/GCP:** Free tier available

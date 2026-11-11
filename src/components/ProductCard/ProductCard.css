@@ -8,7 +8,7 @@
   color: inherit;
   display: block;
   height: 100%;
-  border: 1px solid rgba(52, 152, 219, 0.05);
+  border: 1px solid rgba(21, 128, 61, 0.05);
   position: relative;
 }
 
@@ -19,7 +19,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(135deg, rgba(52, 152, 219, 0.05) 0%, transparent 100%);
+  background: linear-gradient(135deg, rgba(21, 128, 61, 0.05) 0%, transparent 100%);
   opacity: 0;
   transition: opacity 0.3s ease;
   pointer-events: none;
@@ -28,8 +28,8 @@
 
 .product-card:hover {
   transform: translateY(-8px) scale(1.02);
-  box-shadow: 0 12px 32px rgba(52, 152, 219, 0.2);
-  border-color: rgba(52, 152, 219, 0.15);
+  box-shadow: 0 12px 32px rgba(21, 128, 61, 0.2);
+  border-color: rgba(21, 128, 61, 0.15);
 }
 
 .product-card:hover::before {
@@ -71,7 +71,7 @@
 
 .product-price {
   margin: 0 0 0.75rem;
-  background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+  background: linear-gradient(135deg, #15803d 0%, #166534 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;

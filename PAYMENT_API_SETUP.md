@@ -19,7 +19,7 @@ Initiates M-Pesa SDK Push
   "phone": "254712345678",
   "amount": 1000,
   "orderRef": "ORD-1234567890",
-  "description": "Advenco Store Order ORD-1234567890",
+  "description": "Cookware Store Order ORD-1234567890",
   "timestamp": "2026-01-26T10:30:00Z"
 }
 ```
@@ -59,7 +59,7 @@ Initiates card payment
   "amount": 1000,
   "currency": "KES",
   "orderRef": "ORD-1234567890",
-  "description": "Advenco Store Order",
+  "description": "Cookware Store Order",
   "customerEmail": "customer@example.com",
   "customerPhone": "0712345678",
   "customerFirstName": "John",
@@ -372,19 +372,7 @@ firebase init functions
 firebase deploy --only functions
 ```
 
-### Option 2: Use Vercel Functions
-
-Create `api/mpesa.js`:
-```javascript
-export default async (req, res) => {
-  if (req.method === 'POST') {
-    // Handle M-Pesa logic
-    res.json({ success: true });
-  }
-};
-```
-
-### Option 3: Deploy separate backend
+### Option 2: Deploy separate backend
 
 Use Railway, Heroku, or DigitalOcean for Node.js/Python backend.
 

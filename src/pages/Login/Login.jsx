@@ -100,7 +100,7 @@ export function Login() {
       {/* Left Section - Info */}
       <div className="login-left">
         <div className="login-info">
-          <h1>🛒 Advenco Global</h1>
+          <h1>🛒 Cookware</h1>
           <p>Premium Cookware & Kitchen Essentials</p>
           
           <div className="login-features">

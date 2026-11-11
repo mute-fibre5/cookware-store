@@ -39,7 +39,7 @@ Your Cookware Store web app is now a Progressive Web App (PWA), which means user
    - Go to your store website in the browser
 
 2. **Look for Install Prompt**
-   - A popup will appear saying "Install Advenco Global Cookware Store"
+   - A popup will appear saying "Install Cookware Store"
    - Or tap the menu (⋯) and select "Install app"
 
 3. **Confirm Installation**
@@ -61,9 +61,7 @@ The manifest file tells the browser about your app:
 - Color scheme
 
 **You need to add app icons to `public/Image/`:**
-- `icon-192.png` - 192x192 pixels
-- `icon-512.png` - 512x512 pixels
-- `icon-maskable.png` - For adaptive icons (Android)
+- `cookware-icon.svg` - scalable browser and PWA icon
 - `screenshot-mobile.png` - 540x720 pixels
 - `screenshot-tablet.png` - 1024x768 pixels
 
@@ -137,9 +135,7 @@ Create icons and place them in `public/Image/`:
 
 ### Icon Requirements:
 ```
-icon-192.png      - 192x192 px  (Most devices)
-icon-512.png      - 512x512 px  (Splash screens, app stores)
-icon-maskable.png - 192x192 px  (Adaptive icons - Android 8+)
+cookware-icon.svg - scalable browser and PWA icon
 ```
 
 After adding icons, update `public/manifest.json` with correct paths.

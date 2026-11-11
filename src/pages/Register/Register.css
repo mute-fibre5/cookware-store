@@ -4,7 +4,7 @@
   align-items: center;
   justify-content: center;
   padding: 2rem;
-  background: linear-gradient(135deg, #1976d2 0%, #0d47a1 100%);
+  background: linear-gradient(135deg, #15803d 0%, #166534 100%);
 }
 
 .auth-box {
@@ -53,15 +53,15 @@
 }
 
 .role-btn:hover {
-  border-color: #1976d2;
-  background: #e8f1ff;
+  border-color: #15803d;
+  background: #dcfce7;
 }
 
 .role-btn.active {
-  background: #1976d2;
+  background: #15803d;
   color: white;
-  border-color: #1976d2;
-  box-shadow: 0 4px 12px rgba(25, 118, 210, 0.3);
+  border-color: #15803d;
+  box-shadow: 0 4px 12px rgba(21, 128, 61, 0.3);
 }
 
 .role-btn small {
@@ -113,12 +113,12 @@
 
 .form-group input:focus {
   outline: none;
-  border-color: #1976d2;
-  box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.1);
+  border-color: #15803d;
+  box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.1);
 }
 
 .auth-submit {
-  background: linear-gradient(135deg, #1976d2, #0d47a1);
+  background: linear-gradient(135deg, #15803d, #166534);
   color: white;
   padding: 0.95rem;
   border: none;
@@ -133,7 +133,7 @@
 
 .auth-submit:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(25, 118, 210, 0.4);
+  box-shadow: 0 4px 12px rgba(21, 128, 61, 0.4);
 }
 
 .auth-submit:disabled {
@@ -155,7 +155,7 @@
 }
 
 .auth-link {
-  color: #1976d2;
+  color: #15803d;
   text-decoration: none;
   font-weight: 600;
   display: inline-block;
@@ -206,13 +206,13 @@
 
 .form-group input:focus {
   outline: none;
-  border-color: #3498db;
+  border-color: #15803d;
   background: #fff;
-  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+  box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.1);
 }
 
 .auth-submit {
-  background: linear-gradient(135deg, #3498db, #2980b9);
+  background: linear-gradient(135deg, #15803d, #166534);
   color: white;
   padding: 0.95rem;
   border: none;
@@ -226,7 +226,7 @@
 
 .auth-submit:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+  box-shadow: 0 4px 12px rgba(21, 128, 61, 0.3);
 }
 
 .auth-submit:disabled {
@@ -247,12 +247,12 @@
 }
 
 .auth-link {
-  color: #3498db;
+  color: #15803d;
   text-decoration: none;
   font-weight: 600;
   transition: color 0.3s ease;
 }
 
 .auth-link:hover {
-  color: #2980b9;
+  color: #166534;
 }

@@ -72,7 +72,7 @@ export function Register() {
     <div className="auth-container">
       <div className="auth-box">
         <h1>Create Account</h1>
-        <p className="auth-subtitle">Join Advenco Global today</p>
+        <p className="auth-subtitle">Join Cookware today</p>
 
         {/* Role Selection */}
         <div className="role-selector">

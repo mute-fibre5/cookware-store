@@ -6,48 +6,35 @@ const ProductContext = createContext();
 export function ProductProvider({ children }) {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
 
   useEffect(() => {
     fetchProducts();
   }, []);
 
-  const getMockProducts = () => [
-    {
-      id: '1',
-      name: 'Mock Product',
-      price: 29.99,
-      category_slug: 'cookware',
-      image_url: '/placeholders/image-placeholder.svg',
-      description: 'Mock data - Supabase is offline',
-      in_stock: true
-    }
-  ];
-
   const fetchProducts = async () => {
     try {
       const query = supabase.from('products').select('*');
-      const { data, err } = await query;
+      const { data, error } = await query;
       
-      if (err) {
-        console.error('❌ Error loading products from Supabase:', err);
-        setError(err.message || 'Failed to load products');
-        console.log('📦 Using fallback/mock data instead');
-        setProducts(getMockProducts());
-      } else if (data && data.length > 0) {
-        console.log('✅ Products loaded from Supabase:', data.length, 'items');
-        setProducts(data);
-        setError(null);
+      if (error) {
+        console.error('Error loading products:', error);
       } else {
-        console.warn('⚠️ No products found in database, using fallback data');
-        setProducts(getMockProducts());
-        setError('No products available');
+        setProducts(data || []);
       }
-    } catch (err) {
-      console.error('⚠️ Exception while fetching products:', err.message);
-      setError(err.message || 'Failed to load products');
-      console.log('📦 Using fallback/mock data instead');
-      setProducts(getMockProducts());
+    } catch (_err) {
+      // Fallback to mock data if Supabase fails
+      console.log('Using mock data');
+      setProducts([
+        {
+          id: '1',
+          name: 'Mock Product',
+          price: 29.99,
+          category_slug: 'cookware',
+          image_url: '/placeholders/image-placeholder.svg',
+          description: 'Mock data',
+          in_stock: true
+        }
+      ]);
     } finally {
       setLoading(false);
     }
@@ -57,11 +44,6 @@ export function ProductProvider({ children }) {
   
   const getProductsByCategory = (category) => 
     products.filter(p => p.category_slug === category);
-
-  const retryFetch = async () => {
-    setLoading(true);
-    await fetchProducts();
-  };
 
   const addProduct = async (newProduct) => {
     try {
@@ -153,10 +135,8 @@ export function ProductProvider({ children }) {
     <ProductContext.Provider value={{ 
       products, 
       loading,
-      error,
       getProductById, 
       getProductsByCategory,
-      retryFetch,
       addProduct,
       deleteProduct 
     }}>

@@ -1,14 +1,14 @@
 /* ============================================
-   FUTURISTIC THEME - Blue & White Design
+   Green & White Design
    Modern, User-Friendly UI with Glassmorphism
    ============================================ */
 
 :root {
-  /* Primary Colors - Modern Blue Palette */
-  --primary-blue: #3498db;
-  --primary-dark: #2980b9;
-  --primary-light: #5dade2;
-  --primary-lighter: #d6eaf8;
+  /* Primary Colors - Green Palette */
+  --primary-green: #15803d;
+  --primary-dark: #166534;
+  --primary-light: #22c55e;
+  --primary-lighter: #dcfce7;
   
   /* Secondary Colors - White & Neutrals */
   --white: #ffffff;
@@ -25,12 +25,12 @@
   --danger-light: #fadbd8;
   --warning: #f39c12;
   --warning-light: #fdebd0;
-  --info: #3498db;
-  --info-light: #d6eaf8;
+  --info: #15803d;
+  --info-light: #dcfce7;
   
   /* Gradients - Futuristic */
-  --gradient-primary: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
-  --gradient-primary-light: linear-gradient(135deg, #5dade2 0%, #3498db 100%);
+  --gradient-primary: linear-gradient(135deg, #15803d 0%, #166534 100%);
+  --gradient-primary-light: linear-gradient(135deg, #22c55e 0%, #15803d 100%);
   --gradient-success: linear-gradient(135deg, #27ae60 0%, #1e8449 100%);
   --gradient-danger: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
   --gradient-soft: linear-gradient(135deg, #ecf0f1 0%, #f8f9fa 100%);
@@ -38,7 +38,7 @@
   
   /* Glassmorphism */
   --glass-light: rgba(255, 255, 255, 0.7);
-  --glass-medium: rgba(52, 152, 219, 0.1);
+  --glass-medium: rgba(21, 128, 61, 0.1);
   --glass-dark: rgba(44, 62, 80, 0.1);
   --glass-blur: 10px;
   
@@ -47,7 +47,7 @@
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.12);
   --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.15);
   --shadow-xl: 0 12px 40px rgba(0, 0, 0, 0.2);
-  --shadow-blue: 0 8px 32px rgba(52, 152, 219, 0.2);
+  --shadow-green: 0 8px 32px rgba(21, 128, 61, 0.2);
   --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.5);
   
   /* Border Radius - Modern */
@@ -185,10 +185,10 @@
 
 @keyframes glow {
   0%, 100% {
-    box-shadow: 0 0 20px rgba(52, 152, 219, 0.3);
+    box-shadow: 0 0 20px rgba(21, 128, 61, 0.3);
   }
   50% {
-    box-shadow: 0 0 40px rgba(52, 152, 219, 0.6);
+    box-shadow: 0 0 40px rgba(21, 128, 61, 0.6);
   }
 }
 
@@ -241,7 +241,7 @@
 .shadow-md { box-shadow: var(--shadow-md); }
 .shadow-lg { box-shadow: var(--shadow-lg); }
 .shadow-xl { box-shadow: var(--shadow-xl); }
-.shadow-blue { box-shadow: var(--shadow-blue); }
+.shadow-green { box-shadow: var(--shadow-green); }
 
 .rounded-sm { border-radius: var(--radius-sm); }
 .rounded-md { border-radius: var(--radius-md); }

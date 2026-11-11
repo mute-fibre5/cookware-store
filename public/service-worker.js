@@ -5,10 +5,8 @@ const urlsToCache = [
   '/index.html',
   '/manifest.json',
   '/index.css', // Assuming this is directly served or bundled
-  '/Image/Advenco Logo-1.png',
-  '/Image/icon-192.png',
-  '/Image/icon-512.png',
-  '/Image/icon-maskable.png',
+  '/Image/cookware-logo.svg',
+  '/Image/cookware-icon.svg',
   '/Image/valentine-banner.png',
   '/placeholders/image-placeholder.svg',
   '/placeholders/logo-placeholder.svg',
@@ -49,7 +47,7 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Fetch event - Network first, fall back to cache, with SPA fallback
+// Fetch event - Network first, fall back to cache
 self.addEventListener('fetch', (event) => {
   // Skip non-GET requests
   if (event.request.method !== 'GET') {
@@ -78,16 +76,7 @@ self.addEventListener('fetch', (event) => {
         // Return cached version if network fails
         return caches.match(event.request)
           .then((response) => {
-            if (response) {
-              return response;
-            }
-            
-            // For navigation requests (HTML pages), serve index.html as fallback for SPA routing
-            if (event.request.mode === 'navigate') {
-              return caches.match('/index.html');
-            }
-            
-            return new Response('Offline - Page not cached', {
+            return response || new Response('Offline - Page not cached', {
               status: 503,
               statusText: 'Service Unavailable',
               headers: new Headers({

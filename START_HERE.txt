@@ -79,9 +79,7 @@
 
   REQUIRED:
   ☐ Create 3 app icons (free tools available):
-     • icon-192.png (192×192 pixels)
-     • icon-512.png (512×512 pixels)
-     • icon-maskable.png (192×192 pixels)
+     • cookware-icon.svg (scalable browser and PWA icon)
   
   ☐ Place icons in: public/Image/
   

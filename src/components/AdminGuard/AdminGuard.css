@@ -3,7 +3,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #15803d 0%, #166534 100%);
   padding: 2rem;
 }
 
@@ -56,7 +56,7 @@
 }
 
 .login-btn {
-  background: linear-gradient(135deg, #3498db, #2980b9);
+  background: linear-gradient(135deg, #15803d, #166534);
   color: white;
   padding: 0.95rem;
   border: none;
@@ -70,7 +70,7 @@
 
 .login-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+  box-shadow: 0 4px 12px rgba(21, 128, 61, 0.3);
 }
 
 .auth-footer {
@@ -86,7 +86,7 @@
 }
 
 .auth-link {
-  color: #3498db;
+  color: #15803d;
   text-decoration: none;
   font-weight: 600;
 }

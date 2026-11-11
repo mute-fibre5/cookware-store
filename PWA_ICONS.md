@@ -2,13 +2,11 @@
 
 ## 📱 Required Icons
 
-Your PWA needs these icons in `public/Image/`:
+The app currently uses a scalable SVG icon in `public/Image/`:
 
 | Filename | Size | Purpose |
 |----------|------|---------|
-| `icon-192.png` | 192×192 px | Primary app icon |
-| `icon-512.png` | 512×512 px | Splash screens, stores |
-| `icon-maskable.png` | 192×192 px | Adaptive icons (Android 8+) |
+| `cookware-icon.svg` | Scalable | Browser favicon and PWA icon |
 
 **Optional (for shortcuts):**
 - `cookware-shortcut.png` - 192×192
@@ -109,26 +107,17 @@ Maskable icons look better on modern Android devices.
    ```
    public/
    └── Image/
-       ├── icon-192.png
-       ├── icon-512.png
-       └── icon-maskable.png
+       └── cookware-icon.svg
    ```
 
 2. **Verify paths in manifest.json:**
    ```json
    "icons": [
      {
-       "src": "/Image/icon-192.png",
-       "sizes": "192x192"
-     },
-     {
-       "src": "/Image/icon-512.png",
-       "sizes": "512x512"
-     },
-     {
-       "src": "/Image/icon-maskable.png",
-       "sizes": "192x192",
-       "purpose": "maskable"
+       "src": "/Image/cookware-icon.svg",
+       "sizes": "any",
+       "type": "image/svg+xml",
+       "purpose": "any maskable"
      }
    ]
    ```
@@ -184,9 +173,7 @@ Maskable icons look better on modern Android devices.
 
 ## 📊 Icon Checklist
 
-- [ ] `icon-192.png` created (192×192)
-- [ ] `icon-512.png` created (512×512)
-- [ ] `icon-maskable.png` created (192×192 with padding)
+- [x] `cookware-icon.svg` used by the favicon and PWA manifest
 - [ ] All icons in `public/Image/` folder
 - [ ] Paths updated in `manifest.json`
 - [ ] Icons preview in DevTools
@@ -204,12 +191,7 @@ Maskable icons look better on modern Android devices.
 - [icons8.com](https://icons8.com) - Stock icons customizable
 - [flaticon.com](https://www.flaticon.com) - Flat design icons
 
-### Batch Processing:
-- Use ImageMagick to resize in bulk:
-```bash
-convert logo.png -resize 192x192 icon-192.png
-convert logo.png -resize 512x512 icon-512.png
-```
+The current SVG icon scales to the sizes requested by browsers and supports maskable display.
 
 ### Color Optimization:
 - Use brand colors from your site

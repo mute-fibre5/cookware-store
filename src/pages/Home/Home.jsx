@@ -143,7 +143,7 @@ export function Home() {
       </section>
 
       {/* WhatsApp Support */}
-      <a href="https://wa.me/254700000000" target="_blank" rel="noopener noreferrer" className="whatsapp-float">
+      <a href="https://wa.me/254708542589" target="_blank" rel="noopener noreferrer" className="whatsapp-float">
         <MessageCircle size={30} />
         <span>Need Help?</span>
       </a>

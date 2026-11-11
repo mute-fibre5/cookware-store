@@ -60,32 +60,7 @@ npm run preview
 
 ## 🌐 Deploy Online
 
-### **Option 1: Vercel (Recommended - FREE)**
-
-#### Advantages:
-✅ Free tier with 100GB bandwidth  
-✅ Automatic HTTPS  
-✅ Git integration (GitHub, GitLab)  
-✅ Environment variables management  
-✅ Production ready  
-
-#### Steps:
-1. Push code to GitHub
-2. Connect Vercel to your GitHub account
-3. Import your repository
-4. Add environment variables in Vercel dashboard
-5. Deploy (automatic on every push)
-
-```bash
-npm install -g vercel
-vercel
-```
-
-**Vercel Dashboard:** https://vercel.com
-
----
-
-### **Option 2: Netlify (FREE)**
+### **Option 1: Netlify (FREE)**
 
 #### Advantages:
 ✅ Free tier  
@@ -105,7 +80,7 @@ netlify deploy --prod --dir=dist
 
 ---
 
-### **Option 3: Railway (Affordable)**
+### **Option 2: Railway (Affordable)**
 
 #### Advantages:
 ✅ $5/month free tier  
@@ -123,7 +98,7 @@ railway up --environment production
 
 ---
 
-### **Option 4: Self-Hosted (Linode/DigitalOcean)**
+### **Option 3: Self-Hosted (Linode/DigitalOcean)**
 
 #### Prerequisites:
 - Ubuntu 20.04+ server
@@ -140,16 +115,17 @@ sudo apt-get install -y nodejs
 
 **2. Clone & Build:**
 ```bash
-git clone <your-repo> advenco-store
-cd advenco-store
+cd /path/to/cookware-store
 npm install
 npm run build
 ```
 
+Copy or upload the project folder to your server before running these commands.
+
 **3. Set up Nginx:**
 ```bash
 sudo apt-get install -y nginx
-sudo nano /etc/nginx/sites-available/advenco
+sudo nano /etc/nginx/sites-available/cookware
 ```
 
 Paste this configuration:
@@ -158,7 +134,7 @@ server {
     listen 80;
     server_name your-domain.com;
 
-    root /home/ubuntu/advenco-store/dist;
+    root /home/ubuntu/cookware-store/dist;
     index index.html;
 
     location / {
@@ -174,7 +150,7 @@ server {
 
 **4. Enable and start:**
 ```bash
-sudo ln -s /etc/nginx/sites-available/advenco /etc/nginx/sites-enabled/
+sudo ln -s /etc/nginx/sites-available/cookware /etc/nginx/sites-enabled/
 sudo nginx -t
 sudo systemctl restart nginx
 ```
@@ -188,8 +164,8 @@ sudo certbot --nginx -d your-domain.com
 **6. Auto-start with PM2:**
 ```bash
 sudo npm install -g pm2
-cd /home/ubuntu/advenco-store
-pm2 start "npm run preview" --name advenco
+cd /home/ubuntu/cookware-store
+pm2 start "npm run preview" --name cookware
 pm2 startup
 pm2 save
 ```
@@ -302,7 +278,6 @@ lighthouse https://your-domain.com
 
 ## 📞 Support Resources
 
-- **Vercel Docs:** https://vercel.com/docs
 - **Netlify Docs:** https://docs.netlify.com
 - **Safaricom Daraja:** https://developer.safaricom.co.ke/docs
 - **Pesapal Docs:** https://developer.pesapal.com
@@ -314,7 +289,7 @@ lighthouse https://your-domain.com
 
 Your app is ready to launch! Choose your preferred hosting option above and follow the setup instructions.
 
-**Recommended for beginners:** Vercel or Netlify (easiest, fastest)  
+**Recommended for beginners:** Netlify (easiest, fastest)  
 **Recommended for production:** DigitalOcean or Linode (more control)  
 **Recommended for enterprise:** AWS or Google Cloud (scalable)
 

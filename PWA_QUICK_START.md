@@ -69,9 +69,7 @@ Edit `public/manifest.json` and `index.html`:
 
 ### Icons (Important!)
 1. Create icons and save to `public/Image/`:
-   - `icon-192.png` (192x192)
-   - `icon-512.png` (512x512)
-   - `icon-maskable.png` (192x192)
+   - `cookware-icon.svg` (scalable SVG for browser and PWA icons)
 
 2. Update paths in `public/manifest.json`
 
@@ -128,7 +126,7 @@ Production PWA requires HTTPS!
 
 ## 🎯 What Users See
 
-1. **Android:** "Install Advenco Global Cookware Store" prompt appears
+1. **Android:** "Install Cookware Store" prompt appears
 2. **iOS:** Share menu with "Add to Home Screen" option
 3. **Both:** Beautiful branded app icon on home screen
 4. **Both:** App launches fullscreen (no browser UI)

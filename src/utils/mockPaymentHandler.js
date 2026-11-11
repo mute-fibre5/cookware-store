@@ -109,11 +109,11 @@ export function showDemoBanner(type = 'mpesa') {
     position: fixed;
     top: 20px;
     right: 20px;
-    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    background: linear-gradient(135deg, #15803d 0%, #166534 100%);
     color: white;
     padding: 1rem 1.5rem;
     border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+    box-shadow: 0 4px 12px rgba(21, 128, 61, 0.3);
     z-index: 10000;
     font-weight: 600;
     max-width: 300px;

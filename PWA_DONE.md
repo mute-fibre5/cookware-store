@@ -117,9 +117,7 @@ Access from phone:
 
 ### Step 1: Create App Icons (15 minutes)
 Create 3 PNG files and save to `public/Image/`:
-- **icon-192.png** (192×192 pixels)
-- **icon-512.png** (512×512 pixels)
-- **icon-maskable.png** (192×192 pixels)
+- **cookware-icon.svg** (scalable browser and PWA icon)
 
 **Free tools:**
 - [PWA Builder Image Generator](https://www.pwabuilder.com/imageGenerator)
@@ -177,9 +175,7 @@ cookware-store/
 │   ├── manifest.json              ✅ NEW (App config)
 │   ├── service-worker.js          ✅ NEW (Offline)
 │   └── Image/
-│       ├── icon-192.png           📝 ADD THIS
-│       ├── icon-512.png           📝 ADD THIS
-│       └── icon-maskable.png      📝 ADD THIS
+│       └── cookware-icon.svg      ✅
 │
 ├── src/
 │   ├── components/
@@ -343,9 +339,7 @@ See [PWA_SETUP.md](./PWA_SETUP.md#troubleshooting) for complete troubleshooting 
    - [Canva](https://canva.com)
 
 2. **Place icons** in `public/Image/`
-   - `icon-192.png`
-   - `icon-512.png`
-   - `icon-maskable.png`
+   - `cookware-icon.svg`
 
 3. **Test locally**
    ```bash

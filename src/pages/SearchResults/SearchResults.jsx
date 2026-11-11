@@ -47,13 +47,8 @@ export function SearchResults() {
   useEffect(() => {
     setLoading(true);
     const timer = setTimeout(() => {
-      // Normalize search query to prevent RTL text issues on mobile
-      let normalizedQuery = searchQuery.trim();
-      // Remove any RTL directional marks
-      normalizedQuery = normalizedQuery.replace(/[\u202E\u202D\u202C]/g, '');
-      
-      if (normalizedQuery) {
-        const query = normalizedQuery.toLowerCase();
+      if (searchQuery.trim()) {
+        const query = searchQuery.toLowerCase();
         
         // Filter products
         let filtered = products.filter(product =>

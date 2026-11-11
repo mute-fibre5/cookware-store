@@ -158,7 +158,7 @@ export const PesapalService = {
           amount: amount,
           currency: 'KES',
           orderRef: orderRef,
-          description: `Advenco Store Order ${orderRef}`,
+          description: `Cookware Store Order ${orderRef}`,
           customerEmail: customerInfo.email,
           customerPhone: customerInfo.phone,
           customerFirstName: customerInfo.firstName,

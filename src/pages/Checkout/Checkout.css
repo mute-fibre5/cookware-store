@@ -64,8 +64,8 @@
 }
 
 .step.active span {
-  background: #1976d2;
-  border-color: #1976d2;
+  background: #15803d;
+  border-color: #15803d;
   color: white;
 }
 
@@ -81,7 +81,7 @@
 }
 
 .step.active p {
-  color: #1976d2;
+  color: #15803d;
   font-weight: 600;
 }
 
@@ -160,8 +160,8 @@
 .form-group input:focus,
 .form-group textarea:focus {
   outline: none;
-  border-color: #1976d2;
-  box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.1);
+  border-color: #15803d;
+  box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.1);
 }
 
 .form-group input:disabled,
@@ -243,13 +243,13 @@
 }
 
 .payment-method:hover {
-  border-color: #1976d2;
+  border-color: #15803d;
   background: #f5f9ff;
 }
 
 .payment-method.selected {
-  border-color: #1976d2;
-  background: #e3f2fd;
+  border-color: #15803d;
+  background: #dcfce7;
 }
 
 .method-icon {
@@ -281,7 +281,7 @@
   padding: 1.5rem;
   border-radius: 8px;
   margin: 1.5rem 0;
-  border-left: 4px solid #1976d2;
+  border-left: 4px solid #15803d;
 }
 
 .mpesa-payment h3,
@@ -318,7 +318,7 @@
 .total-amount {
   font-size: 1.5rem;
   font-weight: bold;
-  color: #1976d2;
+  color: #15803d;
   margin: 1rem 0;
 }
 
@@ -378,7 +378,7 @@
 }
 
 .next-steps {
-  background: #e3f2fd;
+  background: #dcfce7;
   padding: 1.5rem;
   border-radius: 8px;
   margin: 2rem 0;
@@ -387,7 +387,7 @@
 
 .next-steps h3 {
   margin-bottom: 1rem;
-  color: #1976d2;
+  color: #15803d;
 }
 
 .next-steps ul {
@@ -523,7 +523,7 @@
 }
 
 .empty-checkout a {
-  color: #1976d2;
+  color: #15803d;
   text-decoration: underline;
 }
 
@@ -544,14 +544,14 @@
 }
 
 .btn-primary {
-  background: #1976d2;
+  background: #15803d;
   color: white;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #1565c0;
+  background: #166534;
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(25, 118, 210, 0.3);
+  box-shadow: 0 4px 12px rgba(21, 128, 61, 0.3);
 }
 
 .btn-primary:active:not(:disabled) {
@@ -566,12 +566,12 @@
 
 .btn-secondary {
   background: white;
-  color: #1976d2;
-  border: 2px solid #1976d2;
+  color: #15803d;
+  border: 2px solid #15803d;
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: #e3f2fd;
+  background: #dcfce7;
 }
 
 .btn-secondary:disabled {
@@ -581,7 +581,7 @@
 
 .submit-btn {
   width: 100%;
-  background: #1976d2;
+  background: #15803d;
   color: white;
   padding: 1rem;
   border: none;
@@ -592,7 +592,7 @@
 }
 
 .submit-btn:hover {
-  background: #1565c0;
+  background: #166534;
 }
 
 .mpesa-btn {
@@ -613,7 +613,7 @@
 
 .shop-more-btn {
   display: inline-block;
-  background: #1976d2;
+  background: #15803d;
   color: white;
   padding: 0.75rem 2rem;
   border-radius: 6px;

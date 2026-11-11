@@ -1,7 +1,7 @@
 # Mobile App & Bug Fixes - Implementation Guide
 
 ## Overview
-This document outlines the mobile app setup and bug fixes implemented for the Advenco Global cookware store.
+This document outlines the mobile app setup and bug fixes implemented for the Cookware store.
 
 ## Mobile App Features Implemented
 

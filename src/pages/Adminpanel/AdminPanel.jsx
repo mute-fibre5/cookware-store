@@ -2,7 +2,7 @@ import { useProducts } from '../../context/ProductContext';
 import { supabase } from '../../utils/supabaseClient';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Trash2, Upload, ClipboardList, CheckCircle, Package } from 'lucide-react';
+import { LogOut, Trash2, Upload, ClipboardList, CheckCircle, Package } from 'lucide-react';
 import { ADMIN_EMAIL } from '../../utils/constants';
 import './AdminPanel.css';
 
@@ -76,6 +76,13 @@ export function AdminPanel() {
   const [activeTab, setActiveTab] = useState('products'); // 'products', 'employees', 'orders'
   const [allOrders, setAllOrders] = useState([]);
   const [bulkText, setBulkText] = useState('');
+
+  const handleLogout = async () => {
+    const { error } = await supabase.auth.signOut();
+    if (!error) {
+      navigate('/');
+    }
+  };
 
   const loadAllOrders = async () => {
     const { data, error } = await supabase
@@ -348,6 +355,10 @@ export function AdminPanel() {
             </button>
           </div>
         </div>
+        <button className="logout-btn" onClick={handleLogout} title="Logout">
+          <LogOut size={20} />
+          <span>Logout</span>
+        </button>
       </div>
 
       <div style={{ padding: '2.5rem', maxWidth: '1200px', margin: '0 auto' }}>

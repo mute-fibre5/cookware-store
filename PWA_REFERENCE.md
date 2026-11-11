@@ -34,9 +34,7 @@ Visit: http://YOUR_IP:5173
 - [ ] **Create 3 icons** (192×192, 512×512, 192×192 maskable)
   - Free tool: [PWA Builder](https://pwabuilder.com/imageGenerator)
 - [ ] **Place in:** `public/Image/`
-  - `icon-192.png`
-  - `icon-512.png`
-  - `icon-maskable.png`
+  - `cookware-icon.svg`
 - [ ] **Test on devices**
   - Android: Install prompt should appear
   - iPhone: Share → Add to Home Screen

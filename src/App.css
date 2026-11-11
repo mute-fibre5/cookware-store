@@ -8,8 +8,10 @@
 }
 
 body {
+  --page-gutter-left: 0px;
+  --page-gutter-right: 0px;
   font-family: var(--font-family-primary);
-  background: linear-gradient(135deg, #f8f9fa 0%, #ecf0f1 100%);
+  background: #ffffff;
   color: var(--darker-gray);
   line-height: var(--line-height-normal);
 }
@@ -228,8 +230,8 @@ input:focus,
 textarea:focus,
 select:focus {
   outline: none;
-  border-color: #0d47a1;
-  box-shadow: 0 0 0 3px rgba(13, 71, 161, 0.1);
+  border-color: #166534;
+  box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.1);
 }
 
 /* ===== ORIENTATION FIXES ===== */
@@ -247,28 +249,30 @@ select:focus {
 /* ===== NOTCH/SAFE AREA SUPPORT ===== */
 @supports (padding: max(0px)) {
   body {
-    padding-left: max(1rem, env(safe-area-inset-left));
-    padding-right: max(1rem, env(safe-area-inset-right));
+    --page-gutter-left: max(1rem, env(safe-area-inset-left));
+    --page-gutter-right: max(1rem, env(safe-area-inset-right));
+    padding-left: var(--page-gutter-left);
+    padding-right: var(--page-gutter-right);
   }
   
   .header-container {
-    padding-left: max(1rem, env(safe-area-inset-left));
-    padding-right: max(1rem, env(safe-area-inset-right));
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
   }
 }
 
 /* ===== DARK MODE SUPPORT ===== */
 @media (prefers-color-scheme: dark) {
   body {
-    background: #1a1a1a;
-    color: #f0f0f0;
+    background: #ffffff;
+    color: #2c3e50;
   }
   
   .modal-content,
   .card,
   input {
-    background: #2a2a2a;
-    color: #f0f0f0;
+    background: #ffffff;
+    color: #2c3e50;
   }
 }
 

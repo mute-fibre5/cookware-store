@@ -104,9 +104,7 @@ http://YOUR_IP:5173
 
 ### 1. Create App Icons (Required)
 Place these in `public/Image/`:
-- `icon-192.png` - 192×192 pixels
-- `icon-512.png` - 512×512 pixels  
-- `icon-maskable.png` - 192×192 pixels (adaptive)
+- `cookware-icon.svg` - scalable browser and PWA icon
 
 **Free tools:**
 - [PWA Builder](https://www.pwabuilder.com/imageGenerator)
@@ -207,9 +205,7 @@ cookware-store/
 │   ├── manifest.json              ← App config (UPDATE COLORS)
 │   ├── service-worker.js          ← Offline support
 │   └── Image/                     ← ADD ICONS HERE
-│       ├── icon-192.png           ← CREATE THIS
-│       ├── icon-512.png           ← CREATE THIS
-│       └── icon-maskable.png      ← CREATE THIS
+│       └── cookware-icon.svg      ← included
 │
 ├── src/
 │   ├── components/

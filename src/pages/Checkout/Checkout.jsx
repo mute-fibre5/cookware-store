@@ -235,7 +235,7 @@ export function Checkout() {
 
               <div className={`payment-method ${paymentMethod === 'card' ? 'selected' : ''}`} onClick={() => setPaymentMethod('card')}>
                 <div className="method-icon">
-                  <CreditCard size={32} color="#1976d2" />
+                  <CreditCard size={32} color="#15803d" />
                 </div>
                 <div className="method-info">
                   <h3>Card Payment</h3>

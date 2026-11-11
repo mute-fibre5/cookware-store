@@ -3,7 +3,7 @@
 ## Problem
 Your app was trying to load placeholder images from external URL `via.placeholder.com` but getting DNS resolution errors:
 ```
-GET https://via.placeholder.com/50x50?text=Advenco net::ERR_NAME_NOT_RESOLVED
+GET https://via.placeholder.com/50x50?text=Cookware net::ERR_NAME_NOT_RESOLVED
 GET https://via.placeholder.com/300x300?text=No+Image net::ERR_NAME_NOT_RESOLVED
 ```
 
@@ -35,7 +35,7 @@ Created **local SVG placeholder images** instead of using external URLs.
 **Before:**
 ```jsx
 onError={(e) => {
-  e.target.src = 'https://via.placeholder.com/50x50?text=Advenco';
+  e.target.src = 'https://via.placeholder.com/50x50?text=Cookware';
 }}
 ```
 
@@ -71,7 +71,7 @@ npm run dev
 ### logo-placeholder.svg
 - 50×50 size
 - Gradient background (brown tones matching your brand)
-- Large "A" for Advenco
+- Large "C" for Cookware
 
 ### image-placeholder.svg
 - 300×300 size
