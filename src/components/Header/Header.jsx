@@ -164,7 +164,7 @@ export function Header() {
               }}
             />
             <button type="submit" className="search-button" aria-label="Search">
-              <Search size={15} />
+              <Search size={24} />
             </button>
 
             {suggestions.length > 0 && (
